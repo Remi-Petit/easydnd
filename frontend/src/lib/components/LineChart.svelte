@@ -46,7 +46,11 @@
 					maintainAspectRatio: false,
 					interaction: { mode: 'index', intersect: false },
 					plugins: {
-						legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true } }
+						legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true } },
+						tooltip: {
+							// Valeurs du plus grand au plus petit pour le niveau survolé.
+							itemSort: (a, b) => Number(b.parsed?.y ?? 0) - Number(a.parsed?.y ?? 0)
+						}
 					},
 					scales: {
 						x: { title: { display: true, text: xTitle }, grid: { display: false } },
