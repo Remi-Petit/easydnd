@@ -1,7 +1,7 @@
 // Charge et valide data/locales.yml, data/rulesets.yml et data/<ruleset>/classes/*.yml.
 // Usage : bun tools/load.ts   (ou `bun run rules:check` depuis la racine)
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
@@ -78,6 +78,9 @@ type I18n = {
 };
 
 const DATA_DIR = join(import.meta.dir, '..', 'data');
+
+const README_START = '<!-- coverage:start -->';
+const README_END = '<!-- coverage:end -->';
 
 /** Identité qualifiée d'une classe, unique entre versions : "5.5/barbarian". */
 export const classKey = (characterClass: CharacterClass): string =>
@@ -582,7 +585,45 @@ export function loadRules(dataDir: string = DATA_DIR): RulesData {
 	return { locales, defaultLocale, rulesets, classes, coverage, errors, warnings };
 }
 
+/** Table markdown de la couverture des traductions. */
+function renderCoverageTable(coverage: Coverage, locales: Locale[]): string {
+	const rows = locales.map((locale) => {
+		const { translated, total } = coverage[locale.code] ?? { translated: 0, total: 0 };
+		const missing = total - translated;
+		const percent = total === 0 ? 100 : Math.round((translated / total) * 100);
+		return `| ${locale.code} | ${translated} | ${missing} | ${total} | ${percent} % |`;
+	});
+
+	return ['| Langue | Traduits | Manquants | Total | Couverture |', '|---|---|---|---|---|', ...rows].join(
+		'\n'
+	);
+}
+
+/** Remplace le bloc `<!-- coverage:start --> … <!-- coverage:end -->` du README. */
+function updateReadmeCoverage(coverage: Coverage, locales: Locale[]): void {
+	const readmePath = join(DATA_DIR, 'README.md');
+	if (!existsSync(readmePath)) {
+		console.warn('data/README.md introuvable : couverture non écrite');
+		return;
+	}
+
+	const content = readFileSync(readmePath, 'utf8');
+	const start = content.indexOf(README_START);
+	const end = content.indexOf(README_END);
+
+	if (start === -1 || end === -1 || end < start) {
+		console.warn(`Marqueurs ${README_START} / ${README_END} absents de data/README.md`);
+		return;
+	}
+
+	const before = content.slice(0, start + README_START.length);
+	const after = content.slice(end);
+	writeFileSync(readmePath, `${before}\n${renderCoverageTable(coverage, locales)}\n${after}`, 'utf8');
+	console.log('Couverture des traductions écrite dans data/README.md');
+}
+
 if (import.meta.main) {
+	const writeReadme = process.argv.includes('--readme');
 	const { locales, defaultLocale, rulesets, classes, coverage, errors, warnings } = loadRules();
 
 	console.log(
@@ -623,6 +664,8 @@ if (import.meta.main) {
 		})
 		.join(' · ');
 	console.log(`Traductions : ${coverageLine || 'aucun texte'}`);
+
+	if (writeReadme && errors.length === 0) updateReadmeCoverage(coverage, locales);
 
 	if (errors.length > 0) {
 		for (const error of errors) console.error(`ERROR ${error}`);

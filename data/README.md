@@ -48,6 +48,17 @@ locales:
 L'i18n de l'interface (libellés du frontend) est un sujet séparé : il ne dépend pas de ces
 fichiers et n'est pas traité ici.
 
+## Couverture des traductions
+
+Bloc généré par `bun run rules:readme` — ne pas éditer les chiffres à la main.
+
+<!-- coverage:start -->
+| Langue | Traduits | Manquants | Total | Couverture |
+|---|---|---|---|---|
+| fr | 84 | 0 | 84 | 100 % |
+| en | 84 | 0 | 84 | 100 % |
+<!-- coverage:end -->
+
 ## Versions de règles
 
 `rulesets.yml` déclare chaque version :
