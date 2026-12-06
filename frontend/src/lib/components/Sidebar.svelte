@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
+	import RulesetSelect from '#lib/components/RulesetSelect.svelte';
 	import type { UiStrings } from '#lib/ui-strings.ts';
 
 	let {
@@ -9,6 +10,8 @@
 		items,
 		locale,
 		locales,
+		ruleset,
+		rulesets,
 		strings
 	}: {
 		open?: boolean;
@@ -16,6 +19,8 @@
 		items: { href: string; icon: string; label: string }[];
 		locale: string;
 		locales: { code: string; label: string }[];
+		ruleset: string;
+		rulesets: { id: string; label: string; year: number }[];
 		strings: UiStrings;
 	} = $props();
 
@@ -60,14 +65,20 @@
 		</ul>
 	</nav>
 
-	<label class="language">
-		<span>{strings.language}</span>
-		<select value={locale} onchange={changeLanguage}>
-			{#each locales as item (item.code)}
-				<option value={item.code}>{item.label}</option>
-			{/each}
-		</select>
-	</label>
+	<div class="settings">
+		{#if rulesets.length > 0}
+			<RulesetSelect {rulesets} value={ruleset} label={strings.ruleset} />
+		{/if}
+
+		<label class="language">
+			<span>{strings.language}</span>
+			<select value={locale} onchange={changeLanguage}>
+				{#each locales as item (item.code)}
+					<option value={item.code}>{item.label}</option>
+				{/each}
+			</select>
+		</label>
+	</div>
 
 	<p class="foot">SvelteKit · Bun</p>
 </aside>
@@ -163,11 +174,17 @@
 		font-size: 15px;
 	}
 
+	.settings {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 0 8px;
+	}
+
 	.language {
 		display: flex;
 		flex-direction: column;
 		gap: 5px;
-		padding: 0 8px;
 		font-size: 12px;
 		color: var(--muted);
 	}

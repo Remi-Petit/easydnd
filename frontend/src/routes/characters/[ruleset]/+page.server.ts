@@ -24,11 +24,6 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 		strings,
 		errors: errors.filter(belongsToRuleset),
 		warnings: warnings.filter(belongsToRuleset),
-		rulesets: rulesets.map((item) => ({
-			id: item.id,
-			year: item.year,
-			label: translate(item.label, locale, defaultLocale)
-		})),
 		ruleset: {
 			id: ruleset.id,
 			year: ruleset.year,

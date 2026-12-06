@@ -6,5 +6,5 @@ export const load: PageServerLoad = () => {
 	const { rulesets } = loadRules();
 	const latest = [...rulesets].sort((a, b) => b.year - a.year)[0];
 
-	redirect(307, latest ? `/rules/${latest.id}` : '/');
+	redirect(307, latest ? `/characters/${latest.id}` : '/');
 };

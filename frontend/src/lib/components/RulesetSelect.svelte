@@ -13,7 +13,7 @@
 
 	async function change(event: Event) {
 		const select = event.currentTarget as HTMLSelectElement;
-		await goto(`/rules/${select.value}`);
+		await goto(`/characters/${select.value}`);
 	}
 </script>
 

@@ -8,9 +8,9 @@ export type UiStrings = {
 	closeMenu: string;
 	homeLead: string;
 	homeNote: string;
-	rulesTitle: string;
-	rulesIntro: string;
 	ruleset: string;
+	charactersTitle: string;
+	charactersIntro: string;
 	classes: string;
 	view: string;
 	progression: string;
@@ -37,12 +37,12 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
 		openMenu: 'Ouvrir le menu',
 		closeMenu: 'Fermer le menu',
 		homeLead:
-			'Squelette frontend SvelteKit + Bun. Les pages ci-dessous servent de tests de routing, de mise en page et de composants.',
+			'Choisissez une version de règles dans la barre latérale, puis une classe.',
 		homeNote:
-			'Le layout commun fournit la sidebar, la navigation active et un tiroir sur mobile. Les données des personnages sont fictives et servent uniquement à valider les routes.',
-		rulesTitle: 'Règles',
-		rulesIntro:
-			'Données lues directement dans data/ : versions de règles, classes, progression et capacités.',
+			'Les classes et leur progression sont lues dans data/ (YAML). Les versions disponibles sont déclarées dans data/rulesets.yml.',
+		charactersTitle: 'Personnages',
+		charactersIntro:
+			'Choisissez une version de règles, puis une classe pour voir sa progression et ses capacités.',
 		ruleset: 'Version de règles',
 		classes: 'Classes',
 		view: 'Ouvrir',
@@ -68,12 +68,12 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
 		openMenu: 'Open menu',
 		closeMenu: 'Close menu',
 		homeLead:
-			'SvelteKit + Bun frontend skeleton. The pages below test routing, layout and components.',
+			'Pick a ruleset in the sidebar, then a class.',
 		homeNote:
-			'The shared layout provides the sidebar, active navigation and a mobile drawer. Character data is fictional and only used to exercise the routes.',
-		rulesTitle: 'Rules',
-		rulesIntro:
-			'Data read directly from data/: rulesets, classes, progression and features.',
+			'Classes and progression are read from data/ (YAML). Available rulesets are declared in data/rulesets.yml.',
+		charactersTitle: 'Characters',
+		charactersIntro:
+			'Pick a ruleset, then a class to see its progression and features.',
 		ruleset: 'Ruleset',
 		classes: 'Classes',
 		view: 'Open',

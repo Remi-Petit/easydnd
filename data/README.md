@@ -155,10 +155,10 @@ chiffrées proviennent du tableau de progression officiel.
 
 ## Consommation par le frontend
 
-La page `/rules` de `frontend/` lit ces fichiers à la volée côté serveur (via `tools/load.ts`) :
-modifier un YAML puis recharger suffit, sans étape de génération. La langue d'affichage vient du
-cookie `lang` (sélecteur dans la sidebar) ; `translate()` retombe sur la langue par défaut quand
-une traduction manque.
+La page `/characters` de `frontend/` lit ces fichiers à la volée côté serveur (via
+`tools/load.ts`) : modifier un YAML puis recharger suffit, sans étape de génération. La version
+de règles se choisit dans la sidebar (`/characters/<ruleset>`), la langue via le cookie `lang` ;
+`translate()` retombe sur la langue par défaut quand une traduction manque.
 
 Le loader résout le dossier `data/` dans cet ordre : `EASYDND_DATA_DIR`, dossier du module,
 puis remontée depuis le dossier courant (nécessaire en `vite preview` lancé depuis `frontend/`).

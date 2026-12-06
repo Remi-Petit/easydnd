@@ -1,21 +1,15 @@
 <script lang="ts">
-	import RulesetSelect from '#lib/components/RulesetSelect.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 </script>
 
 <svelte:head>
-	<title>{data.strings.rulesTitle} · EasyDnD</title>
+	<title>{data.strings.charactersTitle} · EasyDnD</title>
 </svelte:head>
 
-<header class="head">
-	<div>
-		<h1>{data.strings.rulesTitle}</h1>
-		<p class="lead">{data.strings.rulesIntro}</p>
-	</div>
-	<RulesetSelect rulesets={data.rulesets} value={data.ruleset.id} label={data.strings.ruleset} />
-</header>
+<h1>{data.strings.charactersTitle}</h1>
+<p class="lead">{data.strings.charactersIntro}</p>
 
 {#if data.errors.length > 0}
 	<div class="panel error">
@@ -49,7 +43,7 @@
 {:else}
 	<div class="grid">
 		{#each data.classes as characterClass (characterClass.key)}
-			<a class="card" href={`/rules/${data.ruleset.id}/classes/${characterClass.id}`}>
+			<a class="card" href={`/characters/${data.ruleset.id}/classes/${characterClass.id}`}>
 				<div class="card-head">
 					<h3>{characterClass.name}</h3>
 					<span class="badge">d{characterClass.hitDie}</span>
@@ -64,22 +58,9 @@
 {/if}
 
 <style>
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 16px;
-		margin-bottom: 22px;
-	}
-
-	.head h1 {
-		margin-bottom: 4px;
-	}
-
 	.lead {
 		max-width: 62ch;
-		margin: 0;
+		margin: 0 0 22px;
 		color: var(--muted);
 	}
 

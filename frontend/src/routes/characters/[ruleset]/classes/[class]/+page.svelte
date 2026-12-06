@@ -9,14 +9,14 @@
 </svelte:head>
 
 <nav class="breadcrumb">
-	<a href="/rules">{data.strings.rulesTitle}</a>
+	<a href="/characters">{data.strings.charactersTitle}</a>
 	<span>/</span>
-	<a href={`/rules/${data.ruleset.id}`}>{data.ruleset.label}</a>
+	<a href={`/characters/${data.ruleset.id}`}>{data.ruleset.label}</a>
 	<span>/</span>
 	<span class="current">{data.characterClass.name}</span>
 </nav>
 
-<p class="back"><a href={`/rules/${data.ruleset.id}`}>← {data.strings.classes}</a></p>
+<p class="back"><a href={`/characters/${data.ruleset.id}`}>← {data.strings.classes}</a></p>
 
 <header class="class-head">
 	<h1>{data.characterClass.name}</h1>

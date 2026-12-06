@@ -20,6 +20,8 @@
 		items={data.nav}
 		locale={data.locale}
 		locales={data.locales}
+		ruleset={data.ruleset}
+		rulesets={data.rulesets}
 		strings={data.strings}
 	/>
 
