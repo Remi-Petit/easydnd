@@ -1,0 +1,314 @@
+# Guerrier — règles 5.5 (2024)
+# Généré par tools/import-class.ts depuis https://www.aidedd.org/regles-24/classes/guerrier/
+# Les descriptions (text) et les effects structurés restent à compléter.
+
+id: fighter
+ruleset: "5.5"
+name:
+  fr: Guerrier
+  en: Fighter
+hit_die: 10
+primary_abilities:
+  - str
+  - dex
+saving_throws:
+  - str
+  - con
+skills:
+  choose: 2
+  from:
+    - acrobatics
+    - animal_handling
+    - athletics
+    - history
+    - insight
+    - intimidation
+    - persuasion
+weapons:
+  - simple
+  - martial
+armor:
+  - light
+  - medium
+  - heavy
+  - shield
+starting_equipment:
+  fr: "Choisissez A, B ou C : (A) Cotte de mailles, épée à deux mains, fléau d'armes, 8 javelines, sac d'exploration souterraine et 4 po ; (B) Armure de cuir clouté, cimeterre, épée courte, arc long, 20 flèches, carquois, sac d'exploration souterraine et 11 po ; ou (C) 155 po"
+source: https://www.aidedd.org/regles-24/classes/guerrier/
+tracks:
+  second_souffle:
+    fr: Second souffle
+  botte_d_arme:
+    fr: Botte d'arme
+levels:
+  - level: 1
+    proficiency_bonus: 2
+    second_souffle: 2
+    botte_d_arme: 3
+  - level: 2
+    proficiency_bonus: 2
+    second_souffle: 2
+    botte_d_arme: 3
+  - level: 3
+    proficiency_bonus: 2
+    second_souffle: 2
+    botte_d_arme: 3
+  - level: 4
+    proficiency_bonus: 2
+    second_souffle: 3
+    botte_d_arme: 4
+  - level: 5
+    proficiency_bonus: 3
+    second_souffle: 3
+    botte_d_arme: 4
+  - level: 6
+    proficiency_bonus: 3
+    second_souffle: 3
+    botte_d_arme: 4
+  - level: 7
+    proficiency_bonus: 3
+    second_souffle: 3
+    botte_d_arme: 4
+  - level: 8
+    proficiency_bonus: 3
+    second_souffle: 3
+    botte_d_arme: 4
+  - level: 9
+    proficiency_bonus: 4
+    second_souffle: 3
+    botte_d_arme: 4
+  - level: 10
+    proficiency_bonus: 4
+    second_souffle: 4
+    botte_d_arme: 5
+  - level: 11
+    proficiency_bonus: 4
+    second_souffle: 4
+    botte_d_arme: 5
+  - level: 12
+    proficiency_bonus: 4
+    second_souffle: 4
+    botte_d_arme: 5
+  - level: 13
+    proficiency_bonus: 5
+    second_souffle: 4
+    botte_d_arme: 5
+  - level: 14
+    proficiency_bonus: 5
+    second_souffle: 4
+    botte_d_arme: 5
+  - level: 15
+    proficiency_bonus: 5
+    second_souffle: 4
+    botte_d_arme: 5
+  - level: 16
+    proficiency_bonus: 5
+    second_souffle: 4
+    botte_d_arme: 6
+  - level: 17
+    proficiency_bonus: 6
+    second_souffle: 4
+    botte_d_arme: 6
+  - level: 18
+    proficiency_bonus: 6
+    second_souffle: 4
+    botte_d_arme: 6
+  - level: 19
+    proficiency_bonus: 6
+    second_souffle: 4
+    botte_d_arme: 6
+  - level: 20
+    proficiency_bonus: 6
+    second_souffle: 4
+    botte_d_arme: 6
+features:
+  - id: style_de_combat
+    level: 1
+    name:
+      fr: Style de combat
+  - id: second_souffle
+    level: 1
+    name:
+      fr: Second souffle
+  - id: bottes_d_arme
+    level: 1
+    name:
+      fr: Bottes d'arme
+  - id: fougue
+    level: 2
+    name:
+      fr: Fougue
+  - id: sens_tactique
+    level: 2
+    name:
+      fr: Sens tactique
+  - id: sous_classe_de_guerrier
+    level: 3
+    name:
+      fr: Sous-classe de guerrier
+  - id: amelioration_de_caracteristique
+    level: 4
+    name:
+      fr: Amélioration de caractéristique
+  - id: attaque_supplementaire
+    level: 5
+    name:
+      fr: Attaque supplémentaire
+  - id: decalage_tactique
+    level: 5
+    name:
+      fr: Décalage tactique
+  - id: amelioration_de_caracteristique_6
+    level: 6
+    name:
+      fr: Amélioration de caractéristique
+  - id: amelioration_de_caracteristique_8
+    level: 8
+    name:
+      fr: Amélioration de caractéristique
+  - id: inflexible
+    level: 9
+    name:
+      fr: Inflexible
+  - id: botte_tactique
+    level: 9
+    name:
+      fr: Botte tactique
+  - id: double_attaque_supplementaire
+    level: 11
+    name:
+      fr: Double attaque supplémentaire
+  - id: amelioration_de_caracteristique_12
+    level: 12
+    name:
+      fr: Amélioration de caractéristique
+  - id: attaques_avisees
+    level: 13
+    name:
+      fr: Attaques avisées
+  - id: inflexible_13
+    level: 13
+    name:
+      fr: Inflexible
+  - id: amelioration_de_caracteristique_14
+    level: 14
+    name:
+      fr: Amélioration de caractéristique
+  - id: amelioration_de_caracteristique_16
+    level: 16
+    name:
+      fr: Amélioration de caractéristique
+  - id: fougue_17
+    level: 17
+    name:
+      fr: Fougue
+  - id: inflexible_17
+    level: 17
+    name:
+      fr: Inflexible
+  - id: faveur_epique
+    level: 19
+    name:
+      fr: Faveur épique
+  - id: triple_attaque_supplementaire
+    level: 20
+    name:
+      fr: Triple attaque supplémentaire
+subclasses:
+  - id: champion
+    name:
+      fr: Champion
+      en: Champion
+    source: https://www.aidedd.org/regles-24/classes/guerrier/#champion
+    features:
+      - id: critique_ameliore
+        level: 3
+        name:
+          fr: Critique amélioré
+      - id: athlete_accompli
+        level: 3
+        name:
+          fr: Athlète accompli
+      - id: style_de_combat_supplementaire
+        level: 7
+        name:
+          fr: Style de combat supplémentaire
+      - id: heros_du_champ_d_honneur
+        level: 10
+        name:
+          fr: Héros du champ d'honneur
+      - id: critique_superieur
+        level: 15
+        name:
+          fr: Critique supérieur
+      - id: survivant
+        level: 18
+        name:
+          fr: Survivant
+  - id: eldritch_knight
+    name:
+      fr: Chevalier occulte
+      en: Eldritch Knight
+    source: https://www.aidedd.org/regles-24/classes/guerrier/#chevalier-occulte
+    features:
+      - id: sorts
+        level: 3
+        name:
+          fr: Sorts
+      - id: arme_occulte
+        level: 3
+        name:
+          fr: Arme occulte
+      - id: magie_de_guerre
+        level: 7
+        name:
+          fr: Magie de guerre
+      - id: fragilisation_occulte
+        level: 10
+        name:
+          fr: Fragilisation occulte
+      - id: charge_arcanique
+        level: 15
+        name:
+          fr: Charge arcanique
+      - id: magie_de_guerre_amelioree
+        level: 18
+        name:
+          fr: Magie de guerre améliorée
+  - id: battle_master
+    name:
+      fr: Maître de guerre
+      en: Battle Master
+    source: https://www.aidedd.org/regles-24/classes/guerrier/#maitre-de-guerre
+    features:
+      - id: disciple_martial
+        level: 3
+        name:
+          fr: Disciple martial
+      - id: superiorite_martiale
+        level: 3
+        name:
+          fr: Supériorité martiale
+      - id: observation_de_l_ennemi
+        level: 7
+        name:
+          fr: Observation de l'ennemi
+      - id: superiorite_martiale_amelioree
+        level: 10
+        name:
+          fr: Supériorité martiale améliorée
+      - id: implacable
+        level: 15
+        name:
+          fr: Implacable
+      - id: superiorite_martiale_ultime
+        level: 18
+        name:
+          fr: Supériorité martiale ultime
+  - id: psi_warrior
+    name:
+      fr: Soldat psi
+      en: Psi Warrior
+    source: https://www.aidedd.org/regles-24/classes/guerrier/#soldat-psi
+    complete: false
+    features: []

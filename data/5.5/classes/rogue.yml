@@ -1,0 +1,273 @@
+# Roublard — règles 5.5 (2024)
+# Généré par tools/import-class.ts depuis https://www.aidedd.org/regles-24/classes/roublard/
+# Les descriptions (text) et les effects structurés restent à compléter.
+
+id: rogue
+ruleset: "5.5"
+name:
+  fr: Roublard
+  en: Rogue
+hit_die: 8
+primary_abilities:
+  - dex
+saving_throws:
+  - dex
+  - int
+skills:
+  choose: 4
+  from:
+    - acrobatics
+    - athletics
+    - insight
+    - intimidation
+    - investigation
+    - perception
+    - persuasion
+armor:
+  - light
+starting_equipment:
+  fr: "Choisissez A ou B : (A) Armure de cuir, 2 dagues, épée courte, arc court, 20 flèches, carquois, outils de voleur, sac de cambrioleur et 8 po ; ou (B) 100 po"
+source: https://www.aidedd.org/regles-24/classes/roublard/
+tracks:
+  attaque_sournoise:
+    fr: Attaque sournoise
+levels:
+  - level: 1
+    proficiency_bonus: 2
+    attaque_sournoise: 1d6
+  - level: 2
+    proficiency_bonus: 2
+    attaque_sournoise: 1d6
+  - level: 3
+    proficiency_bonus: 2
+    attaque_sournoise: 2d6
+  - level: 4
+    proficiency_bonus: 2
+    attaque_sournoise: 2d6
+  - level: 5
+    proficiency_bonus: 3
+    attaque_sournoise: 3d6
+  - level: 6
+    proficiency_bonus: 3
+    attaque_sournoise: 3d6
+  - level: 7
+    proficiency_bonus: 3
+    attaque_sournoise: 4d6
+  - level: 8
+    proficiency_bonus: 3
+    attaque_sournoise: 4d6
+  - level: 9
+    proficiency_bonus: 4
+    attaque_sournoise: 5d6
+  - level: 10
+    proficiency_bonus: 4
+    attaque_sournoise: 5d6
+  - level: 11
+    proficiency_bonus: 4
+    attaque_sournoise: 6d6
+  - level: 12
+    proficiency_bonus: 4
+    attaque_sournoise: 6d6
+  - level: 13
+    proficiency_bonus: 5
+    attaque_sournoise: 7d6
+  - level: 14
+    proficiency_bonus: 5
+    attaque_sournoise: 7d6
+  - level: 15
+    proficiency_bonus: 5
+    attaque_sournoise: 8d6
+  - level: 16
+    proficiency_bonus: 5
+    attaque_sournoise: 8d6
+  - level: 17
+    proficiency_bonus: 6
+    attaque_sournoise: 9d6
+  - level: 18
+    proficiency_bonus: 6
+    attaque_sournoise: 9d6
+  - level: 19
+    proficiency_bonus: 6
+    attaque_sournoise: 10d6
+  - level: 20
+    proficiency_bonus: 6
+    attaque_sournoise: 10d6
+features:
+  - id: expertise
+    level: 1
+    name:
+      fr: Expertise
+  - id: attaque_sournoise
+    level: 1
+    name:
+      fr: Attaque sournoise
+  - id: argot_des_voleurs
+    level: 1
+    name:
+      fr: Argot des voleurs
+  - id: bottes_d_arme
+    level: 1
+    name:
+      fr: Bottes d'arme
+  - id: ruse
+    level: 2
+    name:
+      fr: Ruse
+  - id: sous_classe_de_roublard
+    level: 3
+    name:
+      fr: Sous-classe de roublard
+  - id: visee_appliquee
+    level: 3
+    name:
+      fr: Visée appliquée
+  - id: amelioration_de_caracteristique
+    level: 4
+    name:
+      fr: Amélioration de caractéristique
+  - id: frappe_malicieuse
+    level: 5
+    name:
+      fr: Frappe malicieuse
+  - id: esquive_instinctive
+    level: 5
+    name:
+      fr: Esquive instinctive
+  - id: expertise_6
+    level: 6
+    name:
+      fr: Expertise
+  - id: esquive_totale
+    level: 7
+    name:
+      fr: Esquive totale
+  - id: savoir_faire
+    level: 7
+    name:
+      fr: Savoir-faire
+  - id: amelioration_de_caracteristique_8
+    level: 8
+    name:
+      fr: Amélioration de caractéristique
+  - id: amelioration_de_caracteristique_10
+    level: 10
+    name:
+      fr: Amélioration de caractéristique
+  - id: frappe_malicieuse_amelioree
+    level: 11
+    name:
+      fr: Frappe malicieuse améliorée
+  - id: amelioration_de_caracteristique_12
+    level: 12
+    name:
+      fr: Amélioration de caractéristique
+  - id: coups_vicieux
+    level: 14
+    name:
+      fr: Coups vicieux
+  - id: esprit_fuyant
+    level: 15
+    name:
+      fr: Esprit fuyant
+  - id: amelioration_de_caracteristique_16
+    level: 16
+    name:
+      fr: Amélioration de caractéristique
+  - id: insaisissable
+    level: 18
+    name:
+      fr: Insaisissable
+  - id: faveur_epique
+    level: 19
+    name:
+      fr: Faveur épique
+  - id: coup_de_chance
+    level: 20
+    name:
+      fr: Coup de chance
+subclasses:
+  - id: soulknife
+    name:
+      fr: Âme acérée
+      en: Soulknife
+    source: https://www.aidedd.org/regles-24/classes/roublard/#ame-aceree
+    complete: false
+    features: []
+  - id: arcane_trickster
+    name:
+      fr: Arnaqueur arcanique
+      en: Arcane Trickster
+    source: https://www.aidedd.org/regles-24/classes/roublard/#arnaqueur-arcanique
+    features:
+      - id: sorts
+        level: 3
+        name:
+          fr: Sorts
+      - id: passe_passe_a_distance
+        level: 3
+        name:
+          fr: Passe-passe à distance
+      - id: embuscade_magique
+        level: 9
+        name:
+          fr: Embuscade magique
+      - id: omnipresence
+        level: 13
+        name:
+          fr: Omniprésence
+      - id: voleur_de_sorts
+        level: 17
+        name:
+          fr: Voleur de sorts
+  - id: assassin
+    name:
+      fr: Assassin
+      en: Assassin
+    source: https://www.aidedd.org/regles-24/classes/roublard/#assassin
+    features:
+      - id: assassinat
+        level: 3
+        name:
+          fr: Assassinat
+      - id: outils_d_assassin
+        level: 3
+        name:
+          fr: Outils d'assassin
+      - id: expertise_en_infiltration
+        level: 9
+        name:
+          fr: Expertise en infiltration
+      - id: armes_envenimees
+        level: 13
+        name:
+          fr: Armes envenimées
+      - id: coup_meurtrier
+        level: 17
+        name:
+          fr: Coup meurtrier
+  - id: thief
+    name:
+      fr: Voleur
+      en: Thief
+    source: https://www.aidedd.org/regles-24/classes/roublard/#voleur
+    features:
+      - id: mains_lestes
+        level: 3
+        name:
+          fr: Mains lestes
+      - id: monte_en_l_air
+        level: 3
+        name:
+          fr: Monte-en-l'air
+      - id: furtivite_supreme
+        level: 9
+        name:
+          fr: Furtivité suprême
+      - id: utilisation_d_objets_magiques
+        level: 13
+        name:
+          fr: Utilisation d’objets magiques
+      - id: reflexes_de_voleur
+        level: 17
+        name:
+          fr: Réflexes de voleur

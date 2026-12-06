@@ -55,8 +55,8 @@ Bloc généré par `bun run rules:readme` — ne pas éditer les chiffres à la 
 <!-- coverage:start -->
 | Langue | Traduits | Manquants | Total | Couverture |
 |---|---|---|---|---|
-| fr | 87 | 0 | 87 | 100 % |
-| en | 87 | 0 | 87 | 100 % |
+| fr | 622 | 0 | 622 | 100 % |
+| en | 142 | 480 | 622 | 23 % |
 <!-- coverage:end -->
 
 ## Versions de règles
@@ -152,6 +152,18 @@ consultée (renvoi au Manuel des Joueurs). Le loader les liste en avertissement.
 
 `aidedd.org/regles-24/…` pour la 5.5. Les `text` sont des résumés originaux ; les valeurs
 chiffrées proviennent du tableau de progression officiel.
+
+## Import mécanique d'une classe
+
+`bun tools/import-class.ts [slug...]` génère `data/5.5/classes/<id>.yml` depuis
+`aidedd.org/regles-24/classes/<slug>/` : identité, traits de base, tableau de progression
+(colonnes fusionnées, valeurs y compris dés et emplacements de sorts), capacités par niveau et
+sous-classes. Les capacités présentes dans le tableau mais titrées une seule fois (ASI,
+« Fougue (2) »…) sont complétées automatiquement. `--dry` affiche le YAML sans écrire.
+
+Ce que l'import **ne produit pas** : `text` (résumés), `effects` (moteur de calcul) et les noms
+anglais des capacités — ces trois points restent à écrire à la main. Relancer l'import écrase un
+fichier édité ; le barbare est écrit à la main et n'est pas régénéré.
 
 ## Vérification contre la source
 

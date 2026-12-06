@@ -33,7 +33,7 @@ export type Subclass = {
 	features: Feature[];
 };
 
-export type LevelRow = { level: number; proficiency_bonus: number } & Record<string, number>;
+export type LevelRow = { level: number; proficiency_bonus: number } & Record<string, number | string>;
 
 export type CharacterClass = {
 	id: string;
@@ -423,8 +423,8 @@ function validateClass(
 		for (const [key, value] of Object.entries(row)) {
 			if (key === 'level' || key === 'proficiency_bonus') continue;
 			if (index === 0) trackNames.add(key);
-			if (typeof value !== 'number') {
-				issues.push(`${rowWhere} : la colonne "${key}" doit être numérique`);
+			if (typeof value !== 'number' && typeof value !== 'string') {
+				issues.push(`${rowWhere} : la colonne "${key}" doit être un nombre ou une chaîne ("1d6", "+3 m")`);
 			}
 		}
 

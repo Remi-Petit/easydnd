@@ -1,6 +1,6 @@
 // Vérifie data/<ruleset>/classes/*.yml contre la page source (aidedd.org).
 // Contrôle : capacités (nom + niveau) par section, tableau de progression, dé de vie.
-// Ne vérifie pas la prose des descriptions (résumés rédigés) : ça reste une relecture humaine.
+// Ne vérifie pas la prose des descriptions (résumés rédigés) : relecture humaine.
 //
 // Usage : bun tools/verify.ts [--refresh]
 
@@ -8,26 +8,21 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadRules } from './load.ts';
 import type { CharacterClass } from './load.ts';
+import {
+	cleanFeatureName,
+	isFeaturePlaceholder,
+	mergedHeader,
+	parseTables,
+	plain,
+	strip
+} from './source-html.ts';
 
 // `import.meta.dir` existe sous Bun (seul runtime prévu pour ce script).
 const moduleDir = (import.meta as ImportMeta & { dir?: string }).dir ?? process.cwd();
 const CACHE_DIR = join(moduleDir, '..', 'data', '.cache', 'sources');
 const REFRESH = process.argv.includes('--refresh');
 
-const stripTags = (html: string) =>
-	html
-		.replace(/<[^>]+>/g, ' ')
-		.replace(/&nbsp;/g, ' ')
-		.replace(/&amp;/g, '&')
-		.replace(/&#0?39;|&apos;/g, "'")
-		.replace(/&quot;/g, '"')
-		.replace(/&lt;/g, '<')
-		.replace(/&gt;/g, '>')
-		.replace(/\s+/g, ' ')
-		.trim();
-
-const normalize = (text: string) =>
-	stripTags(text).replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+const normalize = (text: string) => plain(strip(text));
 
 const articleOf = (html: string) => /<article[\s\S]*?<\/article>/.exec(html)?.[0] ?? html;
 
@@ -36,7 +31,7 @@ type Heading = { tag: 2 | 3 | 4; text: string };
 function headings(html: string): Heading[] {
 	return [...html.matchAll(/<(h2|h3|h4)[^>]*>([\s\S]*?)<\/\1>/g)].map((match) => ({
 		tag: Number(match[1].slice(1)) as 2 | 3 | 4,
-		text: stripTags(match[2])
+		text: strip(match[2])
 	}));
 }
 
@@ -60,24 +55,26 @@ function indexFeatures(html: string, subclassIds: Map<string, string>) {
 		if (!match) continue;
 
 		const list = features.get(section) ?? [];
-		list.push({ level: Number(match[1]), name: match[2], raw: heading.text });
+		list.push({ level: Number(match[1]), name: cleanFeatureName(match[2]), raw: heading.text });
 		features.set(section, list);
 	}
 
 	return { features, sections };
 }
 
-function tableRows(html: string): string[][][] {
-	return [...html.matchAll(/<table[\s\S]*?<\/table>/g)].map((table) =>
-		[...table[0].matchAll(/<tr[\s\S]*?<\/tr>/g)].map((row) =>
-			[...row[0].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((cell) => stripTags(cell[1]))
-		)
-	);
-}
-
 const asNumber = (text: string) => Number(text.replace(/[+\s]/g, ''));
 
-/** Compare une liste attendue (YAML) à celle de la source ; renvoie les messages. */
+/** Comparaison tolérante : nombres (« +2 » vs 2) et chaînes (« 1d6 », « +3 m », « - »). */
+const sameCell = (source: string | undefined, yaml: unknown) => {
+	const normalizeValue = (value: unknown) =>
+		String(value ?? '')
+			.replace(/\s+/g, '')
+			.replace(/^\+/, '')
+			.toLowerCase();
+	return normalizeValue(source) === normalizeValue(yaml);
+};
+
+/** Compare une liste attendue (sous-classe) à celle de la source ; renvoie les messages. */
 function compareFeatures(
 	expected: SourceFeature[],
 	actual: SourceFeature[],
@@ -140,26 +137,27 @@ async function readSource(url: string): Promise<{ html: string; cached: boolean 
 
 function verifyClass(characterClass: CharacterClass, source: string, issues: string[], warnings: string[]) {
 	const html = articleOf(source);
-	const subclassIds = new Map(characterClass.subclasses.map((subclass) => [normalize(subclass.name.fr), subclass.id]));
+	const subclassIds = new Map(
+		characterClass.subclasses.map((subclass) => [normalize(subclass.name.fr), subclass.id])
+	);
 	const { features, sections } = indexFeatures(html, subclassIds);
 
 	// Capacités de classe : un titre par capacité (l'ASI n'est titrée qu'au niveau 4 mais
 	// revient aux niveaux 8/12/16) — le niveau est confirmé par le tableau de progression.
-	const expectedClass: SourceFeature[] = characterClass.features.map((feature) => ({
-		name: normalize(feature.name.fr),
-		level: feature.level,
-		raw: feature.name.fr
-	}));
 	const classHeadings = features.get('class') ?? [];
 	const headingNames = new Set(classHeadings.map((heading) => heading.name));
-	const yamlNames = new Set(expectedClass.map((item) => item.name));
+	const yamlNames = new Set(
+		characterClass.features.map((feature) => cleanFeatureName(feature.name.fr))
+	);
 	let classVerified = 0;
 
-	for (const item of expectedClass) {
-		if (headingNames.has(item.name)) {
+	for (const feature of characterClass.features) {
+		if (headingNames.has(cleanFeatureName(feature.name.fr))) {
 			classVerified++;
 		} else {
-			issues.push(`${characterClass.id} (classe) : capacité « ${item.raw} » absente des titres de la source`);
+			issues.push(
+				`${characterClass.id} (classe) : capacité « ${feature.name.fr} » absente des titres de la source`
+			);
 		}
 	}
 
@@ -180,7 +178,7 @@ function verifyClass(characterClass: CharacterClass, source: string, issues: str
 		}
 
 		const expected: SourceFeature[] = subclass.features.map((feature) => ({
-			name: normalize(feature.name.fr),
+			name: cleanFeatureName(feature.name.fr),
 			level: feature.level,
 			raw: feature.name.fr
 		}));
@@ -194,15 +192,21 @@ function verifyClass(characterClass: CharacterClass, source: string, issues: str
 	}
 
 	// Tableau de progression
-	const tables = tableRows(html);
-	const table = tables.find((rows) => rows.length > 0 && normalize(rows[0][0] ?? '') === 'niveau');
+	const tables = parseTables(html);
+	const table = tables.find((rows) =>
+		rows.some((row) => row.length > 2 && row[0].text === 'Niveau')
+	);
 	let tableOk = false;
 
 	if (!table) {
 		issues.push(`${characterClass.id} : tableau de progression introuvable`);
 	} else {
-		const header = table[0].map(normalize);
-		const rows = table.slice(1);
+		const headerEnd = table.findIndex((row) => row.length > 2 && row[0].text === 'Niveau');
+		const header = mergedHeader(table.slice(0, headerEnd + 1)).map(normalize);
+		const rows = table
+			.slice(headerEnd + 1)
+			.filter((row) => /^\d+$/.test(row[0]?.text ?? ''))
+			.map((row) => row.map((cell) => cell.text));
 		tableOk = true;
 
 		if (rows.length !== 20) {
@@ -211,8 +215,15 @@ function verifyClass(characterClass: CharacterClass, source: string, issues: str
 		}
 
 		const levelColumn = 0;
-		const pbColumn = header.indexOf('bonus de maîtrise');
+		const pbColumn = header.indexOf('bonus de maîtrise') === -1 ? 1 : header.indexOf('bonus de maîtrise');
 		const featureColumn = header.indexOf('capacités de classe');
+
+		const findColumn = (key: string, label: string) => {
+			const direct = header.indexOf(normalize(label));
+			if (direct !== -1) return direct;
+			const slot = /^slot_(\d+)$/.exec(key);
+			return slot ? header.indexOf(normalize(`Emplacements par niveau de sorts ${slot[1]}`)) : -1;
+		};
 
 		for (const [index, row] of rows.entries()) {
 			const level = index + 1;
@@ -232,11 +243,12 @@ function verifyClass(characterClass: CharacterClass, source: string, issues: str
 			if (featureColumn !== -1) {
 				const fromSource = (row[featureColumn] ?? '')
 					.split(',')
-					.map((item) => normalize(item))
-					.filter((item) => item.length > 0 && item !== 'capacité de sous-classe');
+					.map((item) => cleanFeatureName(item))
+					.filter((item) => item.length > 0 && !isFeaturePlaceholder(item));
 				const fromYaml = characterClass.features
 					.filter((feature) => feature.level === level)
-					.map((feature) => normalize(feature.name.fr));
+					.map((feature) => cleanFeatureName(feature.name.fr))
+					.filter((name) => !isFeaturePlaceholder(name));
 				const missing = fromSource.filter((name) => !fromYaml.includes(name));
 				const extra = fromYaml.filter((name) => !fromSource.includes(name));
 				if (missing.length > 0) {
@@ -254,17 +266,16 @@ function verifyClass(characterClass: CharacterClass, source: string, issues: str
 			}
 
 			for (const [key, label] of Object.entries(characterClass.tracks ?? {})) {
-				const column = header.indexOf(normalize(label.fr));
+				const column = findColumn(key, label.fr);
 				if (column === -1) {
-					// déjà signalé par le chargement (libellé sans colonne) ou colonne absente de la source
 					issues.push(`${characterClass.id} : colonne « ${label.fr} » absente du tableau de la source`);
 					tableOk = false;
 					continue;
 				}
 				const expected = characterClass.levels[level - 1]?.[key];
-				if (asNumber(row[column]) !== expected) {
+				if (!sameCell(row[column], expected)) {
 					issues.push(
-						`${characterClass.id} : niveau ${level}, « ${label.fr} » = ${row[column]} dans la source, ${expected} dans le YAML`
+						`${characterClass.id} : niveau ${level}, « ${label.fr} » = ${row[column]} dans la source, ${String(expected)} dans le YAML`
 					);
 					tableOk = false;
 				}
@@ -274,15 +285,17 @@ function verifyClass(characterClass: CharacterClass, source: string, issues: str
 
 	// Dé de vie (table des traits de base)
 	let hitDieOk = false;
-	const hitDieRow = tables.flat().find((row) => normalize(row[0] ?? '') === 'dé de vie');
+	const hitDieRow = tables.flat().find((row) => normalize(row[0]?.text ?? '') === 'dé de vie');
 	if (!hitDieRow) {
 		warnings.push(`${characterClass.id} : ligne « Dé de vie » introuvable (non vérifié)`);
 	} else {
-		const match = /d\s*(\d+)/i.exec(hitDieRow[1] ?? '');
+		const match = /d\s*(\d+)/i.exec(hitDieRow[1]?.text ?? '');
 		if (!match) {
-			warnings.push(`${characterClass.id} : dé de vie illisible (« ${hitDieRow[1]} »)`);
+			warnings.push(`${characterClass.id} : dé de vie illisible (« ${hitDieRow[1]?.text} »)`);
 		} else if (Number(match[1]) !== characterClass.hit_die) {
-			issues.push(`${characterClass.id} : dé de vie ${hitDieRow[1]} dans la source, d${characterClass.hit_die} dans le YAML`);
+			issues.push(
+				`${characterClass.id} : dé de vie ${hitDieRow[1].text} dans la source, d${characterClass.hit_die} dans le YAML`
+			);
 		} else {
 			hitDieOk = true;
 		}

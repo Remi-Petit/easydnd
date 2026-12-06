@@ -1,0 +1,420 @@
+# Paladin — règles 5.5 (2024)
+# Généré par tools/import-class.ts depuis https://www.aidedd.org/regles-24/classes/paladin/
+# Les descriptions (text) et les effects structurés restent à compléter.
+
+id: paladin
+ruleset: "5.5"
+name:
+  fr: Paladin
+  en: Paladin
+hit_die: 10
+primary_abilities:
+  - str
+  - cha
+saving_throws:
+  - wis
+  - cha
+skills:
+  choose: 2
+  from:
+    - athletics
+    - insight
+    - intimidation
+    - medicine
+weapons:
+  - simple
+  - martial
+armor:
+  - light
+  - medium
+  - heavy
+  - shield
+starting_equipment:
+  fr: "Choisissez A ou B : (A) Cotte de mailles, bouclier, épée longue, 6 javelines, symbole sacré, sac d'ecclésiastique et 9 po ; ou (B) 150 po"
+source: https://www.aidedd.org/regles-24/classes/paladin/
+tracks:
+  conduit_divin:
+    fr: Conduit divin
+  sorts_prepares:
+    fr: Sorts préparés
+  slot_1:
+    fr: Emplacements niveau 1
+  slot_2:
+    fr: Emplacements niveau 2
+  slot_3:
+    fr: Emplacements niveau 3
+  slot_4:
+    fr: Emplacements niveau 4
+  slot_5:
+    fr: Emplacements niveau 5
+levels:
+  - level: 1
+    proficiency_bonus: 2
+    conduit_divin: "-"
+    sorts_prepares: 2
+    slot_1: 2
+    slot_2: "-"
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+  - level: 2
+    proficiency_bonus: 2
+    conduit_divin: "-"
+    sorts_prepares: 3
+    slot_1: 2
+    slot_2: "-"
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+  - level: 3
+    proficiency_bonus: 2
+    conduit_divin: 2
+    sorts_prepares: 4
+    slot_1: 3
+    slot_2: "-"
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+  - level: 4
+    proficiency_bonus: 2
+    conduit_divin: 2
+    sorts_prepares: 5
+    slot_1: 3
+    slot_2: "-"
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+  - level: 5
+    proficiency_bonus: 3
+    conduit_divin: 2
+    sorts_prepares: 6
+    slot_1: 4
+    slot_2: 2
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+  - level: 6
+    proficiency_bonus: 3
+    conduit_divin: 2
+    sorts_prepares: 6
+    slot_1: 4
+    slot_2: 2
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+  - level: 7
+    proficiency_bonus: 3
+    conduit_divin: 2
+    sorts_prepares: 7
+    slot_1: 4
+    slot_2: 3
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+  - level: 8
+    proficiency_bonus: 3
+    conduit_divin: 2
+    sorts_prepares: 7
+    slot_1: 4
+    slot_2: 3
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+  - level: 9
+    proficiency_bonus: 4
+    conduit_divin: 2
+    sorts_prepares: 9
+    slot_1: 4
+    slot_2: 3
+    slot_3: 2
+    slot_4: "-"
+    slot_5: "-"
+  - level: 10
+    proficiency_bonus: 4
+    conduit_divin: 2
+    sorts_prepares: 9
+    slot_1: 4
+    slot_2: 3
+    slot_3: 2
+    slot_4: "-"
+    slot_5: "-"
+  - level: 11
+    proficiency_bonus: 4
+    conduit_divin: 3
+    sorts_prepares: 10
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: "-"
+    slot_5: "-"
+  - level: 12
+    proficiency_bonus: 4
+    conduit_divin: 3
+    sorts_prepares: 10
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: "-"
+    slot_5: "-"
+  - level: 13
+    proficiency_bonus: 5
+    conduit_divin: 3
+    sorts_prepares: 11
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 1
+    slot_5: "-"
+  - level: 14
+    proficiency_bonus: 5
+    conduit_divin: 3
+    sorts_prepares: 11
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 1
+    slot_5: "-"
+  - level: 15
+    proficiency_bonus: 5
+    conduit_divin: 3
+    sorts_prepares: 12
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 2
+    slot_5: "-"
+  - level: 16
+    proficiency_bonus: 5
+    conduit_divin: 3
+    sorts_prepares: 12
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 2
+    slot_5: "-"
+  - level: 17
+    proficiency_bonus: 6
+    conduit_divin: 3
+    sorts_prepares: 14
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 1
+  - level: 18
+    proficiency_bonus: 6
+    conduit_divin: 3
+    sorts_prepares: 14
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 1
+  - level: 19
+    proficiency_bonus: 6
+    conduit_divin: 3
+    sorts_prepares: 15
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 2
+  - level: 20
+    proficiency_bonus: 6
+    conduit_divin: 3
+    sorts_prepares: 15
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 2
+features:
+  - id: imposition_des_mains
+    level: 1
+    name:
+      fr: Imposition des mains
+  - id: sorts
+    level: 1
+    name:
+      fr: Sorts
+  - id: bottes_d_arme
+    level: 1
+    name:
+      fr: Bottes d'arme
+  - id: style_de_combat
+    level: 2
+    name:
+      fr: Style de combat
+  - id: chatiment_de_paladin
+    level: 2
+    name:
+      fr: Châtiment de paladin
+  - id: conduit_divin
+    level: 3
+    name:
+      fr: Conduit divin
+  - id: sous_classe_de_paladin
+    level: 3
+    name:
+      fr: Sous-classe de paladin
+  - id: amelioration_de_caracteristique
+    level: 4
+    name:
+      fr: Amélioration de caractéristique
+  - id: attaque_supplementaire
+    level: 5
+    name:
+      fr: Attaque supplémentaire
+  - id: fidele_destrier
+    level: 5
+    name:
+      fr: Fidèle destrier
+  - id: aura_de_protection
+    level: 6
+    name:
+      fr: Aura de protection
+  - id: amelioration_de_caracteristique_8
+    level: 8
+    name:
+      fr: Amélioration de caractéristique
+  - id: abjuration_d_ennemis
+    level: 9
+    name:
+      fr: Abjuration d'ennemis
+  - id: aura_de_courage
+    level: 10
+    name:
+      fr: Aura de courage
+  - id: frappes_radiantes
+    level: 11
+    name:
+      fr: Frappes radiantes
+  - id: amelioration_de_caracteristique_12
+    level: 12
+    name:
+      fr: Amélioration de caractéristique
+  - id: toucher_reparateur
+    level: 14
+    name:
+      fr: Toucher réparateur
+  - id: amelioration_de_caracteristique_16
+    level: 16
+    name:
+      fr: Amélioration de caractéristique
+  - id: aura_etendue
+    level: 18
+    name:
+      fr: Aura étendue
+  - id: faveur_epique
+    level: 19
+    name:
+      fr: Faveur épique
+subclasses:
+  - id: oath_of_the_ancients
+    name:
+      fr: Serment des Anciens
+      en: Oath of the Ancients
+    source: https://www.aidedd.org/regles-24/classes/paladin/#serment-des-anciens
+    features:
+      - id: courroux_de_la_nature
+        level: 3
+        name:
+          fr: Courroux de la nature
+      - id: sorts_du_serment_des_anciens
+        level: 3
+        name:
+          fr: Sorts du Serment des Anciens
+      - id: aura_de_garde
+        level: 7
+        name:
+          fr: Aura de garde
+      - id: sentinelle_imperissable
+        level: 15
+        name:
+          fr: Sentinelle impérissable
+      - id: champion_des_anciens
+        level: 20
+        name:
+          fr: Champion des Anciens
+  - id: oath_of_devotion
+    name:
+      fr: Serment de Dévotion
+      en: Oath of Devotion
+    source: https://www.aidedd.org/regles-24/classes/paladin/#serment-de-devotion
+    features:
+      - id: sorts_du_serment_de_devotion
+        level: 3
+        name:
+          fr: Sorts du Serment de Dévotion
+      - id: arme_sacree
+        level: 3
+        name:
+          fr: Arme sacrée
+      - id: aura_de_devotion
+        level: 7
+        name:
+          fr: Aura de dévotion
+      - id: chatiment_de_protection
+        level: 15
+        name:
+          fr: Châtiment de protection
+      - id: nimbe_sacre
+        level: 20
+        name:
+          fr: Nimbe sacré
+  - id: oath_of_glory
+    name:
+      fr: Serment de Gloire
+      en: Oath of Glory
+    source: https://www.aidedd.org/regles-24/classes/paladin/#serment-de-gloire
+    features:
+      - id: chatiment_d_exaltation
+        level: 3
+        name:
+          fr: Châtiment d'exaltation
+      - id: sorts_du_serment_de_gloire
+        level: 3
+        name:
+          fr: Sorts du Serment de Gloire
+      - id: athlete_d_exception
+        level: 3
+        name:
+          fr: Athlète d'exception
+      - id: aura_d_entrain
+        level: 7
+        name:
+          fr: Aura d'entrain
+      - id: defense_glorieuse
+        level: 15
+        name:
+          fr: Défense glorieuse
+      - id: legende_vivante
+        level: 20
+        name:
+          fr: Légende vivante
+  - id: oath_of_vengeance
+    name:
+      fr: Serment de Vengeance
+      en: Oath of Vengeance
+    source: https://www.aidedd.org/regles-24/classes/paladin/#serment-de-vengeance
+    features:
+      - id: sorts_du_serment_de_vengeance
+        level: 3
+        name:
+          fr: Sorts du Serment de Vengeance
+      - id: v_u_d_hostilite
+        level: 3
+        name:
+          fr: Vœu d'hostilité
+      - id: vengeur_implacable
+        level: 7
+        name:
+          fr: Vengeur implacable
+      - id: esprit_de_la_vengeance
+        level: 15
+        name:
+          fr: Esprit de la vengeance
+      - id: ange_vengeur
+        level: 20
+        name:
+          fr: Ange vengeur

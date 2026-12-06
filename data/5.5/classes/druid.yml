@@ -1,0 +1,489 @@
+# Druide — règles 5.5 (2024)
+# Généré par tools/import-class.ts depuis https://www.aidedd.org/regles-24/classes/druide/
+# Les descriptions (text) et les effects structurés restent à compléter.
+
+id: druid
+ruleset: "5.5"
+name:
+  fr: Druide
+  en: Druid
+hit_die: 8
+primary_abilities:
+  - wis
+saving_throws:
+  - int
+  - wis
+skills:
+  choose: 2
+  from:
+    - animal_handling
+    - arcana
+    - insight
+    - medicine
+    - nature
+    - perception
+weapons:
+  - simple
+armor:
+  - light
+  - shield
+starting_equipment:
+  fr: "Choisissez A ou B : (A) Armure de cuir, bouclier, serpe, focaliseur druidique (bâton), sac d'explorateur, matériel d'herboriste et 9 po ; ou (B) 50 po"
+source: https://www.aidedd.org/regles-24/classes/druide/
+tracks:
+  forme_sauvage:
+    fr: Forme sauvage
+  sorts_mineurs:
+    fr: Sorts mineurs
+  sorts_prepares:
+    fr: Sorts préparés
+  slot_1:
+    fr: Emplacements niveau 1
+  slot_2:
+    fr: Emplacements niveau 2
+  slot_3:
+    fr: Emplacements niveau 3
+  slot_4:
+    fr: Emplacements niveau 4
+  slot_5:
+    fr: Emplacements niveau 5
+  slot_6:
+    fr: Emplacements niveau 6
+  slot_7:
+    fr: Emplacements niveau 7
+  slot_8:
+    fr: Emplacements niveau 8
+  slot_9:
+    fr: Emplacements niveau 9
+levels:
+  - level: 1
+    proficiency_bonus: 2
+    forme_sauvage: "-"
+    sorts_mineurs: 2
+    sorts_prepares: 4
+    slot_1: 2
+    slot_2: "-"
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+    slot_6: "-"
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 2
+    proficiency_bonus: 2
+    forme_sauvage: 2
+    sorts_mineurs: 2
+    sorts_prepares: 5
+    slot_1: 3
+    slot_2: "-"
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+    slot_6: "-"
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 3
+    proficiency_bonus: 2
+    forme_sauvage: 2
+    sorts_mineurs: 2
+    sorts_prepares: 6
+    slot_1: 4
+    slot_2: 2
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+    slot_6: "-"
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 4
+    proficiency_bonus: 2
+    forme_sauvage: 2
+    sorts_mineurs: 3
+    sorts_prepares: 7
+    slot_1: 4
+    slot_2: 3
+    slot_3: "-"
+    slot_4: "-"
+    slot_5: "-"
+    slot_6: "-"
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 5
+    proficiency_bonus: 3
+    forme_sauvage: 2
+    sorts_mineurs: 3
+    sorts_prepares: 9
+    slot_1: 4
+    slot_2: 3
+    slot_3: 2
+    slot_4: "-"
+    slot_5: "-"
+    slot_6: "-"
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 6
+    proficiency_bonus: 3
+    forme_sauvage: 3
+    sorts_mineurs: 3
+    sorts_prepares: 10
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: "-"
+    slot_5: "-"
+    slot_6: "-"
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 7
+    proficiency_bonus: 3
+    forme_sauvage: 3
+    sorts_mineurs: 3
+    sorts_prepares: 11
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 1
+    slot_5: "-"
+    slot_6: "-"
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 8
+    proficiency_bonus: 3
+    forme_sauvage: 3
+    sorts_mineurs: 3
+    sorts_prepares: 12
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 2
+    slot_5: "-"
+    slot_6: "-"
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 9
+    proficiency_bonus: 4
+    forme_sauvage: 3
+    sorts_mineurs: 3
+    sorts_prepares: 14
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 1
+    slot_6: "-"
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 10
+    proficiency_bonus: 4
+    forme_sauvage: 3
+    sorts_mineurs: 4
+    sorts_prepares: 15
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 2
+    slot_6: "-"
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 11
+    proficiency_bonus: 4
+    forme_sauvage: 3
+    sorts_mineurs: 4
+    sorts_prepares: 16
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 2
+    slot_6: 1
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 12
+    proficiency_bonus: 4
+    forme_sauvage: 3
+    sorts_mineurs: 4
+    sorts_prepares: 16
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 2
+    slot_6: 1
+    slot_7: "-"
+    slot_8: "-"
+    slot_9: "-"
+  - level: 13
+    proficiency_bonus: 5
+    forme_sauvage: 3
+    sorts_mineurs: 4
+    sorts_prepares: 17
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 2
+    slot_6: 1
+    slot_7: 1
+    slot_8: "-"
+    slot_9: "-"
+  - level: 14
+    proficiency_bonus: 5
+    forme_sauvage: 3
+    sorts_mineurs: 4
+    sorts_prepares: 17
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 2
+    slot_6: 1
+    slot_7: 1
+    slot_8: "-"
+    slot_9: "-"
+  - level: 15
+    proficiency_bonus: 5
+    forme_sauvage: 3
+    sorts_mineurs: 4
+    sorts_prepares: 18
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 2
+    slot_6: 1
+    slot_7: 1
+    slot_8: 1
+    slot_9: "-"
+  - level: 16
+    proficiency_bonus: 5
+    forme_sauvage: 3
+    sorts_mineurs: 4
+    sorts_prepares: 18
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 2
+    slot_6: 1
+    slot_7: 1
+    slot_8: 1
+    slot_9: "-"
+  - level: 17
+    proficiency_bonus: 6
+    forme_sauvage: 4
+    sorts_mineurs: 4
+    sorts_prepares: 19
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 2
+    slot_6: 1
+    slot_7: 1
+    slot_8: 1
+    slot_9: 1
+  - level: 18
+    proficiency_bonus: 6
+    forme_sauvage: 4
+    sorts_mineurs: 4
+    sorts_prepares: 20
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 3
+    slot_6: 1
+    slot_7: 1
+    slot_8: 1
+    slot_9: 1
+  - level: 19
+    proficiency_bonus: 6
+    forme_sauvage: 4
+    sorts_mineurs: 4
+    sorts_prepares: 21
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 3
+    slot_6: 2
+    slot_7: 1
+    slot_8: 1
+    slot_9: 1
+  - level: 20
+    proficiency_bonus: 6
+    forme_sauvage: 4
+    sorts_mineurs: 4
+    sorts_prepares: 22
+    slot_1: 4
+    slot_2: 3
+    slot_3: 3
+    slot_4: 3
+    slot_5: 3
+    slot_6: 2
+    slot_7: 2
+    slot_8: 1
+    slot_9: 1
+features:
+  - id: sorts
+    level: 1
+    name:
+      fr: Sorts
+  - id: druidique
+    level: 1
+    name:
+      fr: Druidique
+  - id: ordre_primitif
+    level: 1
+    name:
+      fr: Ordre primitif
+  - id: forme_sauvage
+    level: 2
+    name:
+      fr: Forme sauvage
+  - id: compagnon_sauvage
+    level: 2
+    name:
+      fr: Compagnon sauvage
+  - id: sous_classe_de_druide
+    level: 3
+    name:
+      fr: Sous-classe de druide
+  - id: amelioration_de_caracteristique
+    level: 4
+    name:
+      fr: Amélioration de caractéristique
+  - id: regain_sauvage
+    level: 5
+    name:
+      fr: Regain sauvage
+  - id: fureur_elementaire
+    level: 7
+    name:
+      fr: Fureur élémentaire
+  - id: amelioration_de_caracteristique_8
+    level: 8
+    name:
+      fr: Amélioration de caractéristique
+  - id: amelioration_de_caracteristique_12
+    level: 12
+    name:
+      fr: Amélioration de caractéristique
+  - id: fureur_elementaire_amelioree
+    level: 15
+    name:
+      fr: Fureur élémentaire améliorée
+  - id: amelioration_de_caracteristique_16
+    level: 16
+    name:
+      fr: Amélioration de caractéristique
+  - id: incantation_animale
+    level: 18
+    name:
+      fr: Incantation animale
+  - id: faveur_epique
+    level: 19
+    name:
+      fr: Faveur épique
+  - id: archidruide
+    level: 20
+    name:
+      fr: Archidruide
+subclasses:
+  - id: circle_of_the_stars
+    name:
+      fr: Cercle des Astres
+      en: Circle of the Stars
+    source: https://www.aidedd.org/regles-24/classes/druide/#cercle-des-astres
+    complete: false
+    features: []
+  - id: circle_of_the_moon
+    name:
+      fr: Cercle de la Lune
+      en: Circle of the Moon
+    source: https://www.aidedd.org/regles-24/classes/druide/#cercle-de-la-lune
+    features:
+      - id: formes_du_cercle
+        level: 3
+        name:
+          fr: Formes du cercle
+      - id: sorts_du_cercle_de_la_lune
+        level: 3
+        name:
+          fr: Sorts du Cercle de la Lune
+      - id: formes_du_cercle_ameliorees
+        level: 6
+        name:
+          fr: Formes du cercle améliorées
+      - id: foulee_selene
+        level: 10
+        name:
+          fr: Foulée sélène
+      - id: forme_lunaire
+        level: 14
+        name:
+          fr: Forme lunaire
+  - id: circle_of_the_sea
+    name:
+      fr: Cercle des Mers
+      en: Circle of the Sea
+    source: https://www.aidedd.org/regles-24/classes/druide/#cercle-des-mers
+    features:
+      - id: sorts_du_cercle_des_mers
+        level: 3
+        name:
+          fr: Sorts du Cercle des Mers
+      - id: courroux_des_mers
+        level: 3
+        name:
+          fr: Courroux des mers
+      - id: affinite_aquatique
+        level: 6
+        name:
+          fr: Affinité aquatique
+      - id: enfant_des_tempetes
+        level: 10
+        name:
+          fr: Enfant des tempêtes
+      - id: offrance_oceanique
+        level: 14
+        name:
+          fr: Offrance océanique
+  - id: circle_of_the_land
+    name:
+      fr: Cercle de la Terre
+      en: Circle of the Land
+    source: https://www.aidedd.org/regles-24/classes/druide/#cercle-de-la-terre
+    features:
+      - id: sorts_du_cercle_de_la_terre
+        level: 3
+        name:
+          fr: Sorts du Cercle de la Terre
+      - id: aval_de_la_terre
+        level: 3
+        name:
+          fr: Aval de la terre
+      - id: ressourcement
+        level: 6
+        name:
+          fr: Ressourcement
+      - id: protege_de_dame_nature
+        level: 10
+        name:
+          fr: Protégé de dame nature
+      - id: sanctuaire_de_dame_nature
+        level: 14
+        name:
+          fr: Sanctuaire de dame Nature

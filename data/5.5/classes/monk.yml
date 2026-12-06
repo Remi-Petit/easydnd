@@ -1,0 +1,316 @@
+# Moine — règles 5.5 (2024)
+# Généré par tools/import-class.ts depuis https://www.aidedd.org/regles-24/classes/moine/
+# Les descriptions (text) et les effects structurés restent à compléter.
+
+id: monk
+ruleset: "5.5"
+name:
+  fr: Moine
+  en: Monk
+hit_die: 8
+primary_abilities:
+  - dex
+  - wis
+saving_throws:
+  - str
+  - dex
+skills:
+  choose: 2
+  from:
+    - acrobatics
+    - athletics
+    - history
+    - insight
+weapons:
+  - simple
+armor: []
+starting_equipment:
+  fr: "Choisissez A ou B : (A) Lance, 5 dagues, outils d'artisan ou instrument de musique (le même que ci-dessus), sac d'explorateur et 11 po ; ou (B) 50 po"
+source: https://www.aidedd.org/regles-24/classes/moine/
+tracks:
+  arts_martiaux:
+    fr: Arts martiaux
+  points_de_credo:
+    fr: Points de credo
+  deplacement_sans_armure:
+    fr: Déplacement sans armure
+levels:
+  - level: 1
+    proficiency_bonus: 2
+    arts_martiaux: 1d6
+    points_de_credo: "-"
+    deplacement_sans_armure: "-"
+  - level: 2
+    proficiency_bonus: 2
+    arts_martiaux: 1d6
+    points_de_credo: 2
+    deplacement_sans_armure: +3 m
+  - level: 3
+    proficiency_bonus: 2
+    arts_martiaux: 1d6
+    points_de_credo: 3
+    deplacement_sans_armure: +3 m
+  - level: 4
+    proficiency_bonus: 2
+    arts_martiaux: 1d6
+    points_de_credo: 4
+    deplacement_sans_armure: +3 m
+  - level: 5
+    proficiency_bonus: 3
+    arts_martiaux: 1d8
+    points_de_credo: 5
+    deplacement_sans_armure: +3 m
+  - level: 6
+    proficiency_bonus: 3
+    arts_martiaux: 1d8
+    points_de_credo: 6
+    deplacement_sans_armure: +4,50 m
+  - level: 7
+    proficiency_bonus: 3
+    arts_martiaux: 1d8
+    points_de_credo: 7
+    deplacement_sans_armure: +4,50 m
+  - level: 8
+    proficiency_bonus: 3
+    arts_martiaux: 1d8
+    points_de_credo: 8
+    deplacement_sans_armure: +4,50 m
+  - level: 9
+    proficiency_bonus: 4
+    arts_martiaux: 1d8
+    points_de_credo: 9
+    deplacement_sans_armure: +4,50 m
+  - level: 10
+    proficiency_bonus: 4
+    arts_martiaux: 1d8
+    points_de_credo: 10
+    deplacement_sans_armure: +6 m
+  - level: 11
+    proficiency_bonus: 4
+    arts_martiaux: 1d10
+    points_de_credo: 11
+    deplacement_sans_armure: +6 m
+  - level: 12
+    proficiency_bonus: 4
+    arts_martiaux: 1d10
+    points_de_credo: 12
+    deplacement_sans_armure: +6 m
+  - level: 13
+    proficiency_bonus: 5
+    arts_martiaux: 1d10
+    points_de_credo: 13
+    deplacement_sans_armure: +6 m
+  - level: 14
+    proficiency_bonus: 5
+    arts_martiaux: 1d10
+    points_de_credo: 14
+    deplacement_sans_armure: +7,50 m
+  - level: 15
+    proficiency_bonus: 5
+    arts_martiaux: 1d10
+    points_de_credo: 15
+    deplacement_sans_armure: +7,50 m
+  - level: 16
+    proficiency_bonus: 5
+    arts_martiaux: 1d10
+    points_de_credo: 16
+    deplacement_sans_armure: +7,50 m
+  - level: 17
+    proficiency_bonus: 6
+    arts_martiaux: 1d12
+    points_de_credo: 17
+    deplacement_sans_armure: +7,50 m
+  - level: 18
+    proficiency_bonus: 6
+    arts_martiaux: 1d12
+    points_de_credo: 18
+    deplacement_sans_armure: +9 m
+  - level: 19
+    proficiency_bonus: 6
+    arts_martiaux: 1d12
+    points_de_credo: 19
+    deplacement_sans_armure: +9 m
+  - level: 20
+    proficiency_bonus: 6
+    arts_martiaux: 1d12
+    points_de_credo: 20
+    deplacement_sans_armure: +9 m
+features:
+  - id: arts_martiaux
+    level: 1
+    name:
+      fr: Arts martiaux
+  - id: defense_sans_armure
+    level: 1
+    name:
+      fr: Défense sans armure
+  - id: credo_du_moine
+    level: 2
+    name:
+      fr: Credo du moine
+  - id: deplacement_sans_armure
+    level: 2
+    name:
+      fr: Déplacement sans armure
+  - id: metabolisme_surnaturel
+    level: 2
+    name:
+      fr: Métabolisme surnaturel
+  - id: deviation_d_assaut
+    level: 3
+    name:
+      fr: Déviation d'assaut
+  - id: sous_classe_de_moine
+    level: 3
+    name:
+      fr: Sous-classe de moine
+  - id: amelioration_de_caracteristique
+    level: 4
+    name:
+      fr: Amélioration de caractéristique
+  - id: chute_ralentie
+    level: 4
+    name:
+      fr: Chute ralentie
+  - id: attaque_supplementaire
+    level: 5
+    name:
+      fr: Attaque supplémentaire
+  - id: frappe_etourdissante
+    level: 5
+    name:
+      fr: Frappe étourdissante
+  - id: frappes_renforcees
+    level: 6
+    name:
+      fr: Frappes renforcées
+  - id: esquive_totale
+    level: 7
+    name:
+      fr: Esquive totale
+  - id: amelioration_de_caracteristique_8
+    level: 8
+    name:
+      fr: Amélioration de caractéristique
+  - id: deplacement_acrobatique
+    level: 9
+    name:
+      fr: Déplacement acrobatique
+  - id: credo_accru
+    level: 10
+    name:
+      fr: Credo accru
+  - id: autosubsistance
+    level: 10
+    name:
+      fr: Autosubsistance
+  - id: amelioration_de_caracteristique_12
+    level: 12
+    name:
+      fr: Amélioration de caractéristique
+  - id: parade_energetique
+    level: 13
+    name:
+      fr: Parade énergétique
+  - id: survivant_discipline
+    level: 14
+    name:
+      fr: Survivant discipliné
+  - id: credo_paracheve
+    level: 15
+    name:
+      fr: Credo parachevé
+  - id: amelioration_de_caracteristique_16
+    level: 16
+    name:
+      fr: Amélioration de caractéristique
+  - id: defense_superieure
+    level: 18
+    name:
+      fr: Défense supérieure
+  - id: faveur_epique
+    level: 19
+    name:
+      fr: Faveur épique
+  - id: esprit_et_corps
+    level: 20
+    name:
+      fr: Esprit et corps
+subclasses:
+  - id: warrior_of_the_elements
+    name:
+      fr: Credo des Éléments
+      en: Warrior of the Elements
+    source: https://www.aidedd.org/regles-24/classes/moine/#credo-des-elements
+    features:
+      - id: lien_elementaire
+        level: 3
+        name:
+          fr: Lien élémentaire
+      - id: manipulation_des_elements
+        level: 3
+        name:
+          fr: Manipulation des éléments
+      - id: decharge_elementaire
+        level: 6
+        name:
+          fr: Décharge élémentaire
+      - id: excursion_elementaire
+        level: 11
+        name:
+          fr: Excursion élémentaire
+      - id: incarnation_elementaire
+        level: 17
+        name:
+          fr: Incarnation élémentaire
+  - id: warrior_of_mercy
+    name:
+      fr: Credo de la Miséricorde
+      en: Warrior of Mercy
+    source: https://www.aidedd.org/regles-24/classes/moine/#credo-de-la-misericorde
+    complete: false
+    features: []
+  - id: warrior_of_shadow
+    name:
+      fr: Credo de l'Ombre
+      en: Warrior of Shadow
+    source: https://www.aidedd.org/regles-24/classes/moine/#credo-de-l-ombre
+    features:
+      - id: artiste_des_ombres
+        level: 3
+        name:
+          fr: Artiste des ombres
+      - id: foulee_d_ombre
+        level: 6
+        name:
+          fr: Foulée d'ombre
+      - id: foulee_d_ombre_amelioree
+        level: 11
+        name:
+          fr: Foulée d'ombre améliorée
+      - id: linceul_d_ombre
+        level: 17
+        name:
+          fr: Linceul d'ombre
+  - id: warrior_of_the_open_hand
+    name:
+      fr: Credo de la Paume
+      en: Warrior of the Open Hand
+    source: https://www.aidedd.org/regles-24/classes/moine/#credo-de-la-paume
+    features:
+      - id: technique_de_la_paume
+        level: 3
+        name:
+          fr: Technique de la Paume
+      - id: plenitude_physique
+        level: 6
+        name:
+          fr: Plénitude physique
+      - id: foulee_preste
+        level: 11
+        name:
+          fr: Foulée preste
+      - id: paume_vibratoire
+        level: 17
+        name:
+          fr: Paume vibratoire
