@@ -3,6 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
+		"test": "bun test",
 		"rules:check": "bun tools/load.ts",
 		"rules:readme": "bun tools/load.ts --readme",
 		"rules:verify": "bun tools/verify.ts"

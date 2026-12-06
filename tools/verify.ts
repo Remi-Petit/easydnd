@@ -14,6 +14,7 @@ import {
 	mergedHeader,
 	parseTables,
 	plain,
+	sameCellValue,
 	strip
 } from './source-html.ts';
 
@@ -63,16 +64,6 @@ function indexFeatures(html: string, subclassIds: Map<string, string>) {
 }
 
 const asNumber = (text: string) => Number(text.replace(/[+\s]/g, ''));
-
-/** Comparaison tolérante : nombres (« +2 » vs 2) et chaînes (« 1d6 », « +3 m », « - »). */
-const sameCell = (source: string | undefined, yaml: unknown) => {
-	const normalizeValue = (value: unknown) =>
-		String(value ?? '')
-			.replace(/\s+/g, '')
-			.replace(/^\+/, '')
-			.toLowerCase();
-	return normalizeValue(source) === normalizeValue(yaml);
-};
 
 /** Compare une liste attendue (sous-classe) à celle de la source ; renvoie les messages. */
 function compareFeatures(
@@ -273,7 +264,7 @@ function verifyClass(characterClass: CharacterClass, source: string, issues: str
 					continue;
 				}
 				const expected = characterClass.levels[level - 1]?.[key];
-				if (!sameCell(row[column], expected)) {
+				if (!sameCellValue(row[column], expected)) {
 					issues.push(
 						`${characterClass.id} : niveau ${level}, « ${label.fr} » = ${row[column]} dans la source, ${String(expected)} dans le YAML`
 					);

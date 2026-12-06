@@ -161,8 +161,23 @@ chiffrées proviennent du tableau de progression officiel.
    langue par défaut (la sortie est reprise dans le résumé du job) ;
 2. `bun run rules:readme` puis `git diff --exit-code data/README.md` — la table de couverture
    doit être commitée à jour ;
-3. `bun run rules:verify` — comparaison avec aidedd (**réseau requis**) ;
-4. `bun run check` et `bun run build` dans `frontend/`.
+3. `bun test` — tests unitaires et d'intégration hors ligne ;
+4. `bun run rules:verify` — comparaison avec aidedd (**réseau requis**) ;
+5. `bun run check` et `bun run build` dans `frontend/`.
+
+## Tests
+
+`bun test` (depuis la racine) :
+
+- `tools/source-html.test.ts` — fusion d'en-têtes `colspan`/`rowspan`, entités HTML, noms de
+  capacité (`Fougue (2)`), cellules vides, comparaison tolérante des valeurs ;
+- `tools/load.test.ts` — validation du loader sur des dossiers temporaires (bonus de maîtrise,
+  piste inconnue, id en double, traduction par défaut, mauvaise version) et seuils `--require` ;
+- `tools/import-class.test.ts` — réconciliation tableau ↔ capacités (ASI, `Fougue (2)`,
+  placeholders).
+
+Les pages Svelte ne sont pas testées : elles sont présentationnelles et vérifiées manuellement.
+Le jour où le moteur de dégâts arrive, ses formules devront être couvertes ici.
 
 `--require` accepte `langue:pourcentage`, plusieurs exigences séparées par des virgules
 (`--require=fr:100,en:80`). L'anglais est volontairement incomplet aujourd'hui, donc non exigé.

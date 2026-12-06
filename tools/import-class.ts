@@ -219,7 +219,7 @@ function progressionFrom(rows: Cell[][]) {
 }
 
 /** Ajoute les capacités présentes dans le tableau mais titrées une seule fois (ASI, Fougue (2)…). */
-function reconcileClassFeatures(
+export function reconcileClassFeatures(
 	features: { id: string; level: number; name: { fr: string } }[],
 	body: Cell[][],
 	featureColumn: number
@@ -397,11 +397,13 @@ async function importClass(slug: string, id: string, en: string, dry: boolean) {
 	return null;
 }
 
-const args = process.argv.slice(2);
-const dry = args.includes('--dry');
-const slugs = args.filter((arg) => !arg.startsWith('--'));
+if ((import.meta as ImportMeta & { main?: boolean }).main) {
+	const args = process.argv.slice(2);
+	const dry = args.includes('--dry');
+	const slugs = args.filter((arg) => !arg.startsWith('--'));
 
-for (const entry of CLASSES) {
-	if (slugs.length > 0 && !slugs.includes(entry.slug)) continue;
-	await importClass(entry.slug, entry.id, entry.en, dry);
+	for (const entry of CLASSES) {
+		if (slugs.length > 0 && !slugs.includes(entry.slug)) continue;
+		await importClass(entry.slug, entry.id, entry.en, dry);
+	}
 }

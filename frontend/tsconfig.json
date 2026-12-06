@@ -4,5 +4,6 @@
 		"strict": true,
 		"types": ["node", "$app/types"]
 	},
-	"include": ["src", "vite.config.ts", "../tools/**/*.ts"]
+	"include": ["src", "vite.config.ts", "../tools/**/*.ts"],
+	"exclude": ["node_modules", "../tools/**/*.test.ts"]
 }

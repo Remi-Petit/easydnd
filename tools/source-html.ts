@@ -95,3 +95,13 @@ export function isFeaturePlaceholder(name: string): boolean {
 		/^capacité de sous-classe$/.test(cleaned)
 	);
 }
+
+/** Comparaison tolérante d'une cellule source et d'une valeur YAML (« +2 » vs 2, « 1d6 »). */
+export function sameCellValue(source: string | undefined, yaml: unknown): boolean {
+	const normalize = (value: unknown) =>
+		String(value ?? '')
+			.replace(/\s+/g, '')
+			.replace(/^\+/, '')
+			.toLowerCase();
+	return normalize(source) === normalize(yaml);
+}

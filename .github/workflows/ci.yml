@@ -42,6 +42,9 @@ jobs:
           bun run rules:readme
           git diff --exit-code -- data/README.md
 
+      - name: Tests unitaires (parsing, validation, couverture)
+        run: bun test
+
       - name: Vérification des données contre la source (aidedd)
         run: bun run rules:verify
 

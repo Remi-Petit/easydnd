@@ -676,6 +676,31 @@ function updateReadmeCoverage(coverage: Coverage, locales: Locale[]): void {
 	console.log('Couverture des traductions écrite dans data/README.md');
 }
 
+/** Vérifie des exigences de couverture « langue:pourcentage ». */
+export function checkCoverageRequirements(coverage: Coverage, requirements: string[]): string[] {
+	const issues: string[] = [];
+
+	for (const requirement of requirements) {
+		const [code, minimum] = requirement.split(':').map((part) => part.trim());
+		const entry = coverage[code];
+		if (!entry) {
+			issues.push(`--require : langue "${code}" absente de locales.yml`);
+			continue;
+		}
+		const percent = Number(minimum);
+		if (!Number.isFinite(percent)) {
+			issues.push(`--require : "${requirement}" n'est pas de la forme langue:pourcentage`);
+			continue;
+		}
+		if (entry.translated * 100 < entry.total * percent) {
+			const actual = entry.total === 0 ? 100 : Math.round((entry.translated / entry.total) * 100);
+			issues.push(`couverture des traductions "${code}" : ${actual}% < ${percent}% requis`);
+		}
+	}
+
+	return issues;
+}
+
 if ((import.meta as ImportMeta & { main?: boolean }).main) {
 	const writeReadme = process.argv.includes('--readme');
 	const requireArg = process.argv.find((arg) => arg.startsWith('--require='));
@@ -721,23 +746,9 @@ if ((import.meta as ImportMeta & { main?: boolean }).main) {
 	console.log(`Traductions : ${coverageLine || 'aucun texte'}`);
 
 	if (requireArg) {
-		for (const requirement of requireArg.slice('--require='.length).split(',')) {
-			const [code, minimum] = requirement.split(':').map((part) => part.trim());
-			const entry = coverage[code];
-			if (!entry) {
-				errors.push(`--require : langue "${code}" absente de locales.yml`);
-				continue;
-			}
-			const percent = Number(minimum);
-			if (!Number.isFinite(percent)) {
-				errors.push(`--require : "${requirement}" n'est pas de la forme langue:pourcentage`);
-				continue;
-			}
-			if (entry.translated * 100 < entry.total * percent) {
-				const actual = entry.total === 0 ? 100 : Math.round((entry.translated / entry.total) * 100);
-				errors.push(`couverture des traductions "${code}" : ${actual}% < ${percent}% requis`);
-			}
-		}
+		errors.push(
+			...checkCoverageRequirements(coverage, requireArg.slice('--require='.length).split(','))
+		);
 	}
 
 	if (writeReadme && errors.length === 0) updateReadmeCoverage(coverage, locales);
