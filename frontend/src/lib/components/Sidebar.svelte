@@ -1,11 +1,23 @@
 <script lang="ts">
+	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { navItems } from '#lib/nav.ts';
+	import type { UiStrings } from '#lib/ui-strings.ts';
 
 	let {
 		open = false,
-		onclose = () => {}
-	}: { open?: boolean; onclose?: () => void } = $props();
+		onclose = () => {},
+		items,
+		locale,
+		locales,
+		strings
+	}: {
+		open?: boolean;
+		onclose?: () => void;
+		items: { href: string; icon: string; label: string }[];
+		locale: string;
+		locales: { code: string; label: string }[];
+		strings: UiStrings;
+	} = $props();
 
 	let pathname = $derived(page.url.pathname);
 
@@ -13,20 +25,26 @@
 		if (href === '/') return pathname === '/';
 		return pathname === href || pathname.startsWith(`${href}/`);
 	}
+
+	async function changeLanguage(event: Event) {
+		const select = event.currentTarget as HTMLSelectElement;
+		document.cookie = `lang=${encodeURIComponent(select.value)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+		await invalidateAll();
+	}
 </script>
 
-<aside class="sidebar" class:open aria-label="Navigation principale">
+<aside class="sidebar" class:open aria-label={strings.navigation}>
 	<a class="brand" href="/" onclick={onclose}>
 		<span class="mark" aria-hidden="true">⚔</span>
 		<span class="brand-text">
 			<strong>EasyDnD</strong>
-			<small>Frontend de test</small>
+			<small>{strings.tagline}</small>
 		</span>
 	</a>
 
 	<nav>
 		<ul>
-			{#each navItems as item (item.href)}
+			{#each items as item (item.href)}
 				<li>
 					<a
 						href={item.href}
@@ -41,6 +59,15 @@
 			{/each}
 		</ul>
 	</nav>
+
+	<label class="language">
+		<span>{strings.language}</span>
+		<select value={locale} onchange={changeLanguage}>
+			{#each locales as item (item.code)}
+				<option value={item.code}>{item.label}</option>
+			{/each}
+		</select>
+	</label>
 
 	<p class="foot">SvelteKit · Bun</p>
 </aside>
@@ -134,6 +161,25 @@
 		width: 20px;
 		text-align: center;
 		font-size: 15px;
+	}
+
+	.language {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		padding: 0 8px;
+		font-size: 12px;
+		color: var(--muted);
+	}
+
+	.language select {
+		width: 100%;
+		padding: 6px 8px;
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		background: var(--surface);
+		color: var(--text);
+		font-size: 13px;
 	}
 
 	.foot {

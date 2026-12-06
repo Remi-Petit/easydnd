@@ -1,6 +1,10 @@
 import adapter from '@sveltejs/adapter-auto';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+
+const root = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
 	plugins: [
@@ -20,6 +24,10 @@ export default defineConfig({
 	// IPv6 loopback is unusable on this machine: bind IPv4 explicitly so
 	// `bun run dev` is reachable at http://127.0.0.1:5173.
 	server: {
-		host: '127.0.0.1'
+		host: '127.0.0.1',
+		fs: {
+			// Le loader (tools/) et les YAML (data/) vivent hors de frontend/.
+			allow: [root, resolve(root, '..')]
+		}
 	}
 });

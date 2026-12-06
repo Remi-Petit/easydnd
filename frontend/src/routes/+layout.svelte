@@ -4,7 +4,7 @@
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { data, children }: LayoutProps = $props();
 
 	let sidebarOpen = $state(false);
 </script>
@@ -14,19 +14,30 @@
 </svelte:head>
 
 <div class="app">
-	<Sidebar open={sidebarOpen} onclose={() => (sidebarOpen = false)} />
+	<Sidebar
+		open={sidebarOpen}
+		onclose={() => (sidebarOpen = false)}
+		items={data.nav}
+		locale={data.locale}
+		locales={data.locales}
+		strings={data.strings}
+	/>
 
 	{#if sidebarOpen}
 		<button
 			class="backdrop"
-			aria-label="Fermer le menu"
+			aria-label={data.strings.closeMenu}
 			onclick={() => (sidebarOpen = false)}
 		></button>
 	{/if}
 
 	<div class="body">
 		<header class="mobile-bar">
-			<button class="menu" aria-label="Ouvrir le menu" onclick={() => (sidebarOpen = true)}>☰</button>
+			<button
+				class="menu"
+				aria-label={data.strings.openMenu}
+				onclick={() => (sidebarOpen = true)}>☰</button
+			>
 			<span>EasyDnD</span>
 		</header>
 		<main>

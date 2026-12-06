@@ -153,6 +153,16 @@ consultée (renvoi au Manuel des Joueurs). Le loader les liste en avertissement.
 `aidedd.org/regles-24/…` pour la 5.5. Les `text` sont des résumés originaux ; les valeurs
 chiffrées proviennent du tableau de progression officiel.
 
+## Consommation par le frontend
+
+La page `/rules` de `frontend/` lit ces fichiers à la volée côté serveur (via `tools/load.ts`) :
+modifier un YAML puis recharger suffit, sans étape de génération. La langue d'affichage vient du
+cookie `lang` (sélecteur dans la sidebar) ; `translate()` retombe sur la langue par défaut quand
+une traduction manque.
+
+Le loader résout le dossier `data/` dans cet ordre : `EASYDND_DATA_DIR`, dossier du module,
+puis remontée depuis le dossier courant (nécessaire en `vite preview` lancé depuis `frontend/`).
+
 ## SQLite (plus tard)
 
 La base reviendra avec le backend Rust, qui importera ces fichiers YAML (pas de seeds SQL à

@@ -1,30 +1,24 @@
 <script lang="ts">
 	import Card from '#lib/components/Card.svelte';
-	import { navItems } from '#lib/nav.ts';
+	import type { PageProps } from './$types';
 
-	const pages = navItems.filter((item) => item.href !== '/');
+	let { data }: PageProps = $props();
 </script>
 
 <svelte:head>
-	<title>Accueil · EasyDnD</title>
+	<title>EasyDnD</title>
 </svelte:head>
 
 <h1>EasyDnD</h1>
-<p class="lead">
-	Squelette frontend SvelteKit + Bun. Les pages ci-dessous servent de tests de routing, de mise en
-	page et de composants.
-</p>
+<p class="lead">{data.strings.homeLead}</p>
 
 <div class="grid">
-	{#each pages as item (item.href)}
-		<Card href={item.href} title={item.label} description={item.description ?? ''} />
+	{#each data.cards as card (card.href)}
+		<Card href={card.href} title={card.label} description={card.description} />
 	{/each}
 </div>
 
-<p class="note">
-	Le layout commun fournit la sidebar, la navigation active et un tiroir sur mobile. Les données
-	des personnages sont fictives et servent uniquement à valider les routes.
-</p>
+<p class="note">{data.strings.homeNote}</p>
 
 <style>
 	.lead {

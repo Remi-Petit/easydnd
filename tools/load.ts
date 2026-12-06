@@ -2,7 +2,8 @@
 // Usage : bun tools/load.ts   (ou `bun run rules:check` depuis la racine)
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
 export type LocaleCode = string;
@@ -77,7 +78,39 @@ type I18n = {
 	coverage: Map<LocaleCode, { translated: number; total: number }>;
 };
 
-const DATA_DIR = join(import.meta.dir, '..', 'data');
+/**
+ * Dossier data/ : `EASYDND_DATA_DIR`, puis un dossier déduit du module (Bun ou Node),
+ * puis remontée depuis le dossier courant. On retient le premier candidat qui contient
+ * `rulesets.yml` — en build, le module vit dans .svelte-kit/output/server/ et ce sont
+ * les remontées depuis le cwd qui retrouvent data/.
+ */
+function defaultDataDir(): string {
+	const fromEnv = process.env.EASYDND_DATA_DIR;
+	if (fromEnv) return fromEnv;
+
+	const candidates: string[] = [];
+
+	const bunDir = (import.meta as ImportMeta & { dir?: string }).dir;
+	if (bunDir) candidates.push(join(bunDir, '..', 'data'));
+
+	if (import.meta.url.startsWith('file:')) {
+		candidates.push(join(dirname(fileURLToPath(import.meta.url)), '..', 'data'));
+	}
+
+	let dir = process.cwd();
+	for (let depth = 0; depth < 6; depth++) {
+		candidates.push(join(dir, 'data'));
+		const parent = dirname(dir);
+		if (parent === dir) break;
+		dir = parent;
+	}
+
+	return (
+		candidates.find((candidate) => existsSync(join(candidate, 'rulesets.yml'))) ??
+		candidates[0] ??
+		join(process.cwd(), 'data')
+	);
+}
 
 const README_START = '<!-- coverage:start -->';
 const README_END = '<!-- coverage:end -->';
@@ -101,7 +134,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const expectedProficiencyBonus = (level: number) => 2 + Math.floor((level - 1) / 4);
 
 /** Lit le registre des langues (data/locales.yml). */
-export function loadLocales(dataDir: string = DATA_DIR): {
+export function loadLocales(dataDir: string = defaultDataDir()): {
 	locales: Locale[];
 	defaultLocale: LocaleCode;
 	errors: string[];
@@ -529,7 +562,7 @@ function readRulesets(
  * Charge langues, versions et classes.
  * Une classe vit dans data/<ruleset>/classes/<class>.yml.
  */
-export function loadRules(dataDir: string = DATA_DIR): RulesData {
+export function loadRules(dataDir: string = defaultDataDir()): RulesData {
 	const { locales, defaultLocale, errors: localeErrors } = loadLocales(dataDir);
 
 	const errors = [...localeErrors];
@@ -601,7 +634,7 @@ function renderCoverageTable(coverage: Coverage, locales: Locale[]): string {
 
 /** Remplace le bloc `<!-- coverage:start --> … <!-- coverage:end -->` du README. */
 function updateReadmeCoverage(coverage: Coverage, locales: Locale[]): void {
-	const readmePath = join(DATA_DIR, 'README.md');
+	const readmePath = join(defaultDataDir(), 'README.md');
 	if (!existsSync(readmePath)) {
 		console.warn('data/README.md introuvable : couverture non écrite');
 		return;
@@ -622,7 +655,7 @@ function updateReadmeCoverage(coverage: Coverage, locales: Locale[]): void {
 	console.log('Couverture des traductions écrite dans data/README.md');
 }
 
-if (import.meta.main) {
+if ((import.meta as ImportMeta & { main?: boolean }).main) {
 	const writeReadme = process.argv.includes('--readme');
 	const { locales, defaultLocale, rulesets, classes, coverage, errors, warnings } = loadRules();
 
