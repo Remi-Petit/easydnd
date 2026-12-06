@@ -11,13 +11,13 @@
 <p class="lead">
 	{personnages.length} personnages fictifs. Chaque fiche passe par une route dynamique et un
 	<code>load</code> qui renvoie une 404 si l’identifiant est inconnu (essayez
-	<code>/personnages/inconnu</code>).
+	<code>/characters/inconnu</code>).
 </p>
 
 <div class="grid">
 	{#each personnages as personnage (personnage.id)}
 		<Card
-			href={`/personnages/${personnage.id}`}
+			href={`/characters/${personnage.id}`}
 			title={personnage.nom}
 			description={`${personnage.race} · ${personnage.classe} · ${personnage.pv}/${personnage.pvMax} PV`}
 			badge={`Niv. ${personnage.niveau}`}

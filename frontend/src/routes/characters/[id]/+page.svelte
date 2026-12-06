@@ -18,7 +18,7 @@
 	<title>{personnage.nom} · EasyDnD</title>
 </svelte:head>
 
-<p class="back"><a href="/personnages">← Personnages</a></p>
+<p class="back"><a href="/characters">← Personnages</a></p>
 
 <h1>{personnage.nom}</h1>
 <p class="meta">
