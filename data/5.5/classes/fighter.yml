@@ -154,6 +154,7 @@ features:
     level: 5
     name:
       fr: Attaque supplémentaire
+    effects: { kind: attacks_per_action, count: 2 }
   - id: decalage_tactique
     level: 5
     name:
@@ -178,6 +179,7 @@ features:
     level: 11
     name:
       fr: Double attaque supplémentaire
+    effects: { kind: attacks_per_action, count: 3 }
   - id: amelioration_de_caracteristique_12
     level: 12
     name:
@@ -214,6 +216,7 @@ features:
     level: 20
     name:
       fr: Triple attaque supplémentaire
+    effects: { kind: attacks_per_action, count: 4 }
 subclasses:
   - id: champion
     name:

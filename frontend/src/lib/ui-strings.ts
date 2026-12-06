@@ -6,8 +6,15 @@ export type UiStrings = {
 	language: string;
 	openMenu: string;
 	closeMenu: string;
-	homeLead: string;
-	homeNote: string;
+	dashboardTitle: string;
+	dashboardIntro: string;
+	dashboardNote: string;
+	series: string;
+	seriesClasses: string;
+	seriesSubclasses: string;
+	noSubclasses: string;
+	damageAxis: string;
+	levelAxis: string;
 	ruleset: string;
 	charactersTitle: string;
 	charactersIntro: string;
@@ -37,10 +44,16 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
 		language: 'Langue',
 		openMenu: 'Ouvrir le menu',
 		closeMenu: 'Fermer le menu',
-		homeLead:
-			'Choisissez une version de règles dans la barre latérale, puis une classe.',
-		homeNote:
-			'Les classes et leur progression sont lues dans data/ (YAML). Les versions disponibles sont déclarées dans data/rulesets.yml.',
+		dashboardTitle: 'Tableau de bord',
+		dashboardIntro: 'Dégâts potentiels par tour selon le niveau, par classe.',
+		dashboardNote:
+			'Modèle v0 : cible toujours touchée, arme 1d8+3, aucune ressource dépensée (Rage supposée active), aucun sort ni don. Les classes sans effets structurés restent à la ligne de base.',
+		series: 'Séries',
+		seriesClasses: 'Classes',
+		seriesSubclasses: 'Sous-classes modélisées',
+		noSubclasses: 'Aucune sous-classe ne modifie les dégâts dans cette version.',
+		damageAxis: 'Dégâts potentiels / tour',
+		levelAxis: 'Niveau',
 		charactersTitle: 'Personnages',
 		charactersIntro:
 			'Choisissez une version de règles, puis une classe pour voir sa progression et ses capacités.',
@@ -70,10 +83,16 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
 		language: 'Language',
 		openMenu: 'Open menu',
 		closeMenu: 'Close menu',
-		homeLead:
-			'Pick a ruleset in the sidebar, then a class.',
-		homeNote:
-			'Classes and progression are read from data/ (YAML). Available rulesets are declared in data/rulesets.yml.',
+		dashboardTitle: 'Dashboard',
+		dashboardIntro: 'Potential damage per turn by level, per class.',
+		dashboardNote:
+			'Model v0: target always hit, 1d8+3 weapon, no resources spent (Rage assumed active), no spells or feats. Classes without structured effects stay on the baseline.',
+		series: 'Series',
+		seriesClasses: 'Classes',
+		seriesSubclasses: 'Modelled subclasses',
+		noSubclasses: 'No subclass changes damage in this ruleset.',
+		damageAxis: 'Potential damage / turn',
+		levelAxis: 'Level',
 		charactersTitle: 'Characters',
 		charactersIntro:
 			'Pick a ruleset, then a class to see its progression and features.',

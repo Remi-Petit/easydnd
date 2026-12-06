@@ -5,5 +5,5 @@
 		"types": ["node", "$app/types"]
 	},
 	"include": ["src", "vite.config.ts", "../tools/**/*.ts"],
-	"exclude": ["node_modules", "../tools/**/*.test.ts"]
+	"exclude": ["node_modules", "../tools/**/*.test.ts", "src/**/*.test.ts"]
 }

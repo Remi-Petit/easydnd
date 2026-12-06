@@ -262,6 +262,7 @@ features:
     level: 5
     name:
       fr: Attaque supplémentaire
+    effects: { kind: attacks_per_action, count: 2 }
   - id: arpenteur
     level: 6
     name:

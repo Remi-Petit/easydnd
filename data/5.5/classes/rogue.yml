@@ -101,6 +101,11 @@ features:
     level: 1
     name:
       fr: Attaque sournoise
+    effects:
+      kind: extra_damage
+      dice: { track: attaque_sournoise }
+      trigger: sneak_attack
+      once_per_turn: true
   - id: argot_des_voleurs
     level: 1
     name:

@@ -1,42 +1,85 @@
 <script lang="ts">
-	import Card from '#lib/components/Card.svelte';
+	import LineChart from '#lib/components/LineChart.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	let mode = $state<'classes' | 'subclasses'>('classes');
+	let series = $derived(mode === 'classes' ? data.classes : data.subclasses);
 </script>
 
 <svelte:head>
-	<title>EasyDnD</title>
+	<title>{data.strings.dashboardTitle} · EasyDnD</title>
 </svelte:head>
 
-<h1>EasyDnD</h1>
-<p class="lead">{data.strings.homeLead}</p>
+<h1>{data.strings.dashboardTitle}</h1>
+<p class="lead">{data.strings.dashboardIntro}</p>
 
-<div class="grid">
-	{#each data.cards as card (card.href)}
-		<Card href={card.href} title={card.label} description={card.description} />
-	{/each}
+<div class="controls">
+	<label>
+		<span>{data.strings.series}</span>
+		<select bind:value={mode}>
+			<option value="classes">{data.strings.seriesClasses}</option>
+			<option value="subclasses">{data.strings.seriesSubclasses}</option>
+		</select>
+	</label>
 </div>
 
-<p class="note">{data.strings.homeNote}</p>
+{#if series.length === 0}
+	<p class="empty">{data.strings.noSubclasses}</p>
+{:else}
+	{#key mode}
+		<LineChart
+			labels={data.labels}
+			{series}
+			yTitle={data.strings.damageAxis}
+			xTitle={data.strings.levelAxis}
+		/>
+	{/key}
+{/if}
+
+<p class="note">{data.strings.dashboardNote}</p>
 
 <style>
 	.lead {
 		max-width: 64ch;
-		margin: 0 0 24px;
+		margin: 0 0 18px;
 		color: var(--muted);
 	}
 
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-		gap: 14px;
+	.controls {
+		display: flex;
+		justify-content: flex-end;
+		margin-bottom: 12px;
+	}
+
+	.controls label {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		font-size: 12px;
+		color: var(--muted);
+	}
+
+	.controls select {
+		padding: 6px 10px;
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		background: var(--surface);
+		color: var(--text);
+		font-size: 13px;
 	}
 
 	.note {
 		border-top: 1px solid var(--border);
-		margin-top: 28px;
-		padding-top: 16px;
+		margin-top: 22px;
+		padding-top: 14px;
+		color: var(--muted);
+		font-size: 13px;
+		max-width: 90ch;
+	}
+
+	.empty {
 		color: var(--muted);
 		font-size: 13.5px;
 	}

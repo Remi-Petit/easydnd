@@ -8,9 +8,8 @@ export type NavItem = {
 export const navItems: NavItem[] = [
 	{
 		href: '/',
-		icon: '🏠',
-		label: { fr: 'Accueil', en: 'Home' },
-		description: { fr: 'Vue d’ensemble du squelette', en: 'Overview of the skeleton' }
+		icon: '📊',
+		label: { fr: 'Tableau de bord', en: 'Dashboard' }
 	},
 	{
 		href: '/characters',

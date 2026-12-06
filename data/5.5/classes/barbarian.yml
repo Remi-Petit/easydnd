@@ -314,6 +314,7 @@ features:
       kind: extra_damage
       dice: { count: 2, faces: 10 }
       effects_at_once: 2
+      trigger: forfeit_reckless_advantage
 
   - id: indomitable_might
     level: 18

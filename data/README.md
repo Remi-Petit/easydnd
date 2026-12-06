@@ -217,6 +217,11 @@ La page `/characters` de `frontend/` lit ces fichiers à la volée côté serveu
 de règles se choisit dans la sidebar (`/characters/<ruleset>`), la langue via le cookie `lang` ;
 `translate()` retombe sur la langue par défaut quand une traduction manque.
 
+Le **tableau de bord** (`/`) trace les dégâts potentiels par niveau à partir des `effects`
+(`attacks_per_action`, `extra_damage`, `stance.damage_bonus`). C'est un modèle v0 : arme 1d8+3,
+cible toujours touchée, aucune ressource consommée — les hypothèses sont affichées sous le
+graphique. Les classes sans effets structurés apparaissent à la ligne de base.
+
 Le loader résout le dossier `data/` dans cet ordre : `EASYDND_DATA_DIR`, dossier du module,
 puis remontée depuis le dossier courant (nécessaire en `vite preview` lancé depuis `frontend/`).
 

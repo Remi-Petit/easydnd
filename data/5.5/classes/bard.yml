@@ -476,6 +476,7 @@ subclasses:
         level: 6
         name:
           fr: Attaque supplémentaire
+        effects: { kind: attacks_per_action, count: 2 }
       - id: magie_de_guerre
         level: 14
         name:
