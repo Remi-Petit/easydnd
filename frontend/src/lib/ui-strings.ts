@@ -10,6 +10,9 @@ export type UiStrings = {
 	homeNote: string;
 	rulesTitle: string;
 	rulesIntro: string;
+	ruleset: string;
+	classes: string;
+	view: string;
 	progression: string;
 	features: string;
 	subclasses: string;
@@ -40,6 +43,9 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
 		rulesTitle: 'Règles',
 		rulesIntro:
 			'Données lues directement dans data/ : versions de règles, classes, progression et capacités.',
+		ruleset: 'Version de règles',
+		classes: 'Classes',
+		view: 'Ouvrir',
 		progression: 'Progression',
 		features: 'Capacités',
 		subclasses: 'Sous-classes',
@@ -68,6 +74,9 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
 		rulesTitle: 'Rules',
 		rulesIntro:
 			'Data read directly from data/: rulesets, classes, progression and features.',
+		ruleset: 'Ruleset',
+		classes: 'Classes',
+		view: 'Open',
 		progression: 'Progression',
 		features: 'Features',
 		subclasses: 'Subclasses',
