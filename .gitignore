@@ -1,5 +1,1 @@
-# Artefact généré par `bun tools/db.ts` (la vérité est dans data/schema.sql + data/seed/).
-data/*.db
-data/*.db-journal
-data/*.db-wal
-data/*.db-shm
+node_modules/

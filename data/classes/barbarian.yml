@@ -1,0 +1,444 @@
+# Barbare — règles 2024
+# Source : https://www.aidedd.org/regles-24/classes/barbare/
+# Les descriptions sont des résumés ; les valeurs chiffrées viennent du tableau de progression.
+
+id: barbarian
+ruleset: "2024"
+name: { fr: Barbare, en: Barbarian }
+hit_die: 12
+primary_abilities: [str]
+saving_throws: [str, con]
+skills:
+  choose: 2
+  from: [animal_handling, athletics, intimidation, nature, perception, survival]
+weapons: [simple, martial]
+armor: [light, medium, shield]
+starting_equipment: "(A) Hache à deux mains, 4 hachettes, sac d'explorateur, 15 po ; ou (B) 75 po"
+source: https://www.aidedd.org/regles-24/classes/barbare/
+
+# Tableau de progression : une ligne par niveau.
+# Toute colonne autre que `level` et `proficiency_bonus` est une piste chiffrée,
+# utilisable dans les effets par `{ track: <colonne> }`.
+levels:
+  - { level: 1, proficiency_bonus: 2, rage_uses: 2, rage_damage: 2, weapon_mastery: 2 }
+  - { level: 2, proficiency_bonus: 2, rage_uses: 2, rage_damage: 2, weapon_mastery: 2 }
+  - { level: 3, proficiency_bonus: 2, rage_uses: 3, rage_damage: 2, weapon_mastery: 2 }
+  - { level: 4, proficiency_bonus: 2, rage_uses: 3, rage_damage: 2, weapon_mastery: 3 }
+  - { level: 5, proficiency_bonus: 3, rage_uses: 3, rage_damage: 2, weapon_mastery: 3 }
+  - { level: 6, proficiency_bonus: 3, rage_uses: 4, rage_damage: 2, weapon_mastery: 3 }
+  - { level: 7, proficiency_bonus: 3, rage_uses: 4, rage_damage: 2, weapon_mastery: 3 }
+  - { level: 8, proficiency_bonus: 3, rage_uses: 4, rage_damage: 2, weapon_mastery: 3 }
+  - { level: 9, proficiency_bonus: 4, rage_uses: 4, rage_damage: 3, weapon_mastery: 3 }
+  - { level: 10, proficiency_bonus: 4, rage_uses: 4, rage_damage: 3, weapon_mastery: 4 }
+  - { level: 11, proficiency_bonus: 4, rage_uses: 4, rage_damage: 3, weapon_mastery: 4 }
+  - { level: 12, proficiency_bonus: 4, rage_uses: 5, rage_damage: 3, weapon_mastery: 4 }
+  - { level: 13, proficiency_bonus: 5, rage_uses: 5, rage_damage: 3, weapon_mastery: 4 }
+  - { level: 14, proficiency_bonus: 5, rage_uses: 5, rage_damage: 3, weapon_mastery: 4 }
+  - { level: 15, proficiency_bonus: 5, rage_uses: 5, rage_damage: 3, weapon_mastery: 4 }
+  - { level: 16, proficiency_bonus: 5, rage_uses: 5, rage_damage: 4, weapon_mastery: 4 }
+  - { level: 17, proficiency_bonus: 6, rage_uses: 6, rage_damage: 4, weapon_mastery: 4 }
+  - { level: 18, proficiency_bonus: 6, rage_uses: 6, rage_damage: 4, weapon_mastery: 4 }
+  - { level: 19, proficiency_bonus: 6, rage_uses: 6, rage_damage: 4, weapon_mastery: 4 }
+  - { level: 20, proficiency_bonus: 6, rage_uses: 6, rage_damage: 4, weapon_mastery: 4 }
+
+# Capacités de classe. `effects` est la partie lue par le moteur de calcul ;
+# `text` sert uniquement à l'affichage.
+features:
+  - id: rage
+    level: 1
+    name: { fr: Rage, en: Rage }
+    text: >
+      Action bonus (interdite en armure lourde) : résistance aux dégâts contondants,
+      perforants et tranchants, bonus aux dégâts des attaques de Force, avantage aux tests
+      et jets de sauvegarde de Force. Une utilisation revient sur repos court, toutes sur
+      repos long. Dure jusqu'à la fin du tour suivant, prolongeable jusqu'à 10 minutes.
+    effects:
+      kind: stance
+      resource: rage_uses
+      damage_bonus: { track: rage_damage }
+      requires: no_heavy_armor
+
+  - id: unarmored_defense
+    level: 1
+    name: { fr: Défense sans armure, en: Unarmored Defense }
+    text: >
+      CA = 10 + mod. Dextérité + mod. Constitution sans armure ; le bouclier reste autorisé.
+    effects:
+      kind: armor_class
+      formula: "10+dex+con"
+      requires: no_armor
+
+  - id: weapon_mastery
+    level: 1
+    name: { fr: Botte d'arme, en: Weapon Mastery }
+    text: >
+      Botte de deux types d'armes courantes ou de guerre au choix, modifiable à chaque
+      repos long ; le nombre augmente avec le niveau.
+    effects:
+      kind: weapon_mastery
+      count: { track: weapon_mastery }
+
+  - id: danger_sense
+    level: 2
+    name: { fr: Sens du danger, en: Danger Sense }
+    text: >
+      Avantage aux jets de sauvegarde de Dextérité pour éviter des effets perçus, sauf si
+      Incapable d'agir.
+    effects:
+      kind: save_advantage
+      ability: dex
+
+  - id: reckless_attack
+    level: 2
+    name: { fr: Témérité, en: Reckless Attack }
+    text: >
+      Au premier jet d'attaque du tour, possibilité d'attaquer témérairement : avantage aux
+      attaques de Force jusqu'au début du tour suivant, mais les attaques contre le barbare
+      ont aussi l'avantage.
+    effects:
+      kind: attack_mode
+      advantage: str
+      grants_advantage_to_enemies: true
+
+  - id: subclass
+    level: 3
+    name: { fr: Sous-classe de barbare, en: Barbarian Subclass }
+    text: >
+      Choix de la voie. Les capacités de sous-classe arrivent aux niveaux 3, 6, 10 et 14.
+
+  - id: primal_knowledge
+    level: 3
+    name: { fr: Savoir primal, en: Primal Knowledge }
+    text: >
+      Une compétence supplémentaire au choix dans la liste du barbare. Pendant la Rage,
+      Acrobaties, Intimidation, Perception, Discrétion et Survie peuvent être résolues avec
+      la Force.
+    effects:
+      kind: skill
+      skills: [acrobatics, intimidation, perception, stealth, survival]
+      ability_override: str
+      requires: raging
+
+  - id: asi.4
+    level: 4
+    name: { fr: Amélioration de caractéristique, en: Ability Score Improvement }
+    text: Amélioration de caractéristique ou don au choix.
+    effects: { kind: asi, value: 2 }
+
+  - id: extra_attack
+    level: 5
+    name: { fr: Attaque supplémentaire, en: Extra Attack }
+    text: Deux attaques par action Attaque.
+    effects: { kind: attacks_per_action, count: 2 }
+
+  - id: fast_movement
+    level: 5
+    name: { fr: Déplacement rapide, en: Fast Movement }
+    text: Vitesse +3 m tant qu'aucune armure lourde n'est portée.
+    effects:
+      kind: speed_bonus
+      meters: 3
+      requires: no_heavy_armor
+
+  - id: feral_instinct
+    level: 7
+    name: { fr: Instinct sauvage, en: Feral Instinct }
+    text: Avantage aux jets d'initiative.
+    effects: { kind: initiative_advantage }
+
+  - id: instinctive_pounce
+    level: 7
+    name: { fr: Bond agressif, en: Instinctive Pounce }
+    text: >
+      Lors de l'action bonus d'entrée en Rage, déplacement possible de la moitié de la
+      vitesse.
+    effects:
+      kind: movement
+      trigger: enter_rage
+      distance: half_speed
+
+  - id: asi.8
+    level: 8
+    name: { fr: Amélioration de caractéristique, en: Ability Score Improvement }
+    text: Amélioration de caractéristique ou don au choix.
+    effects: { kind: asi, value: 2 }
+
+  - id: brutal_strike
+    level: 9
+    name: { fr: Coup brutal, en: Brutal Strike }
+    text: >
+      Avec Témérité, renoncer à l'avantage d'une attaque de Force (sans désavantage) :
+      +1d10 dégâts du même type, plus un effet au choix (Coup appuyé : repousse de 4,50 m ;
+      Coup au jarret : vitesse −4,50 m jusqu'au tour suivant).
+    effects:
+      kind: extra_damage
+      dice: { count: 1, faces: 10 }
+      trigger: forfeit_reckless_advantage
+      once_per_turn: true
+      options: [forceful, hamstring]
+
+  - id: relentless_rage
+    level: 11
+    name: { fr: Rage implacable, en: Relentless Rage }
+    text: >
+      À 0 point de vie pendant la Rage : jet de sauvegarde de Constitution DD 10 ; en cas de
+      réussite, reste à 2 × niveau de barbare points de vie. Le DD augmente de 5 à chaque
+      réutilisation et revient à 10 après un repos.
+    effects:
+      kind: survival
+      save: con
+      dc: 10
+      dc_step: 5
+      hp_on_success: "2*class_level"
+
+  - id: asi.12
+    level: 12
+    name: { fr: Amélioration de caractéristique, en: Ability Score Improvement }
+    text: Amélioration de caractéristique ou don au choix.
+    effects: { kind: asi, value: 2 }
+
+  - id: brutal_strike.13
+    level: 13
+    name: { fr: Coup brutal amélioré, en: Improved Brutal Strike }
+    text: >
+      Nouveaux effets de Coup brutal : Coup stupéfiant (désavantage au prochain jet de
+      sauvegarde, pas d'attaque d'opportunité) et Coup déchirant (+5 au prochain jet
+      d'attaque d'une autre créature contre la cible).
+    effects:
+      kind: extra_damage_options
+      options: [staggering, sundering]
+
+  - id: persistent_rage
+    level: 15
+    name: { fr: Rage persistante, en: Persistent Rage }
+    text: >
+      À l'initiative, récupérer toutes les utilisations de Rage (une fois par repos long).
+      La Rage dure 10 minutes sans prolongation et ne s'arrête plus sur Incapable d'agir,
+      seulement si Inconscient ou en armure lourde.
+    effects:
+      kind: resource_recovery
+      resource: rage_uses
+      trigger: roll_initiative
+      frequency: long_rest
+      duration_minutes: 10
+
+  - id: asi.16
+    level: 16
+    name: { fr: Amélioration de caractéristique, en: Ability Score Improvement }
+    text: Amélioration de caractéristique ou don au choix.
+    effects: { kind: asi, value: 2 }
+
+  - id: brutal_strike.17
+    level: 17
+    name: { fr: Coup brutal amélioré, en: Improved Brutal Strike }
+    text: >
+      Les dégâts supplémentaires du Coup brutal passent à 2d10 et deux effets différents
+      peuvent s'appliquer en même temps.
+    effects:
+      kind: extra_damage
+      dice: { count: 2, faces: 10 }
+      effects_at_once: 2
+
+  - id: indomitable_might
+    level: 18
+    name: { fr: Puissance indomptable, en: Indomitable Might }
+    text: >
+      Un total de test ou de jet de sauvegarde de Force inférieur à la valeur de Force est
+      remplacé par cette valeur.
+    effects: { kind: ability_floor, ability: str }
+
+  - id: epic_boon
+    level: 19
+    name: { fr: Faveur épique, en: Epic Boon }
+    text: Don de Faveur épique ou autre don accessible au choix.
+    effects: { kind: feat, category: epic_boon }
+
+  - id: primal_champion
+    level: 20
+    name: { fr: Champion primitif, en: Primal Champion }
+    text: Force et Constitution +4, jusqu'à un maximum de 25.
+    effects:
+      kind: ability_increase
+      abilities: [str, con]
+      value: 4
+      max: 25
+
+subclasses:
+  - id: world-tree
+    name: { fr: Voie de l'Arbre-Monde, en: Path of the World Tree }
+    summary: >
+      La Rage puise dans la vitalité d'Yggdrasil : points de vie temporaires, branches
+      spectrales qui téléportent, allonge accrue.
+    source: https://www.aidedd.org/regles-24/classes/barbare/#arbre-monde
+    features:
+      - id: vitality_of_the_tree
+        level: 3
+        name: { fr: Vitalité de l'arbre, en: Vitality of the Tree }
+        text: >
+          À l'activation de la Rage : points de vie temporaires égaux au niveau de barbare.
+          Au début de chaque tour pendant la Rage, un allié à 3 m peut gagner des points de
+          vie temporaires égaux à un nombre de d6 égal au bonus de dégâts de Rage.
+        effects:
+          kind: temp_hp
+          self: { formula: class_level }
+          ally:
+            dice: { count: { track: rage_damage }, faces: 6 }
+            range_m: 3
+            requires: raging
+
+      - id: branches_of_the_tree
+        level: 6
+        name: { fr: Branches de l'Arbre, en: Branches of the Tree }
+        text: >
+          Réaction quand une créature visible commence son tour à 9 m : jet de sauvegarde de
+          Force (DD 8 + Force + maîtrise) ou téléportation dans un espace libre près du
+          barbare, vitesse réduite à 0 jusqu'à la fin du tour.
+        effects:
+          kind: reaction
+          save: str
+          dc: "8+str+proficiency"
+          range_m: 9
+          requires: raging
+
+      - id: battering_roots
+        level: 10
+        name: { fr: Rosée de racines, en: Battering Roots }
+        text: >
+          Pendant la Rage, allonge +3 m avec les armes Lourdes ou Polyvalentes ; sur un coup
+          porté avec une telle arme, une botte Poussée ou Renversement s'ajoute à celle
+          utilisée.
+        effects:
+          kind: reach_bonus
+          meters: 3
+          weapon_properties: [heavy, versatile]
+          requires: raging
+
+      - id: travel_along_the_tree
+        level: 14
+        name: { fr: Voyage au gré de l'arbre, en: Travel Along the Tree }
+        text: Non détaillée sur la source consultée (renvoi au Manuel des Joueurs).
+        complete: false
+
+  - id: berserker
+    name: { fr: Voie du Berserker, en: Path of the Berserker }
+    summary: >
+      La Rage tournée vers la violence pure : dégâts accrus en attaquant témérairement,
+      immunités, représailles.
+    source: https://www.aidedd.org/regles-24/classes/barbare/#berserker
+    features:
+      - id: frenzy
+        level: 3
+        name: { fr: Frénésie, en: Frenzy }
+        text: >
+          Pendant la Rage et avec Témérité, la première cible touchée par une attaque de
+          Force subit des d6 supplémentaires (nombre de d6 = bonus de dégâts de Rage), du
+          même type que l'attaque.
+        effects:
+          kind: extra_damage
+          dice: { count: { track: rage_damage }, faces: 6 }
+          trigger: [raging, reckless]
+          once_per_turn: true
+
+      - id: mindless_rage
+        level: 6
+        name: { fr: Rage aveugle, en: Mindless Rage }
+        text: >
+          Immunité aux états Charmé et Effrayé pendant la Rage ; ces états cessent à l'entrée
+          en Rage.
+        effects:
+          kind: condition_immunity
+          conditions: [charmed, frightened]
+          requires: raging
+
+      - id: retaliation
+        level: 10
+        name: { fr: Représailles, en: Retaliation }
+        text: >
+          Réaction pour une attaque au corps à corps contre une créature à 1,50 m qui vient
+          d'infliger des dégâts.
+        effects:
+          kind: reaction_attack
+          range_m: 1.5
+
+      - id: intimidating_presence
+        level: 14
+        name: { fr: Présence intimidante, en: Intimidating Presence }
+        text: >
+          Action bonus : sauvegarde de Sagesse (DD 8 + Force + maîtrise) dans une émanation
+          de 9 m ; en cas d'échec, Effrayé pendant 1 minute (nouvelle sauvegarde à la fin de
+          chaque tour). Récupération après un repos long ou en dépensant une utilisation de
+          Rage.
+        effects:
+          kind: save
+          action: bonus
+          ability: wis
+          dc: "8+str+proficiency"
+          condition: frightened
+          duration: 1min
+          area_m: 9
+
+  - id: wild-heart
+    name: { fr: Voie du Cœur sauvage, en: Path of the Wild Heart }
+    summary: >
+      Affinité animale : rituels de la nature, options de Rage et d'aspect empruntées aux
+      bêtes, sens accrus.
+    source: https://www.aidedd.org/regles-24/classes/barbare/#coeur-sauvage
+    features:
+      - id: animal_speaker
+        level: 3
+        name: { fr: Orateur animal, en: Animal Speaker }
+        text: >
+          Perception bestiale et Communication avec les animaux, uniquement en rituel ; la
+          Sagesse est la caractéristique d'incantation.
+        effects:
+          kind: ritual_spells
+          spells: [beast_sense, speak_with_animals]
+          ability: wis
+
+      - id: rage_of_the_wilds
+        level: 3
+        name: { fr: Rage du prédateur, en: Rage of the Wilds }
+        text: >
+          À l'activation de la Rage, choix d'une option : Ours (résistance à presque tous les
+          types de dégâts), Aigle (Désengagement et Pointe en action bonus), Loup (avantage
+          aux attaques des alliés à 1,50 m d'un ennemi proche).
+        effects:
+          kind: rage_option
+          options: [bear, eagle, wolf]
+
+      - id: aspect_of_the_wilds
+        level: 6
+        name: { fr: Aspect de faune, en: Aspect of the Wilds }
+        text: >
+          Choix modifiable à chaque repos long : Chouette (vision dans le noir 18 m, ou
+          +18 m), Panthère (escalade égale à la vitesse), Saumon (nage égale à la vitesse).
+        effects:
+          kind: choice
+          options: [owl, panther, salmon]
+          changes_on: long_rest
+
+      - id: nature_speaker
+        level: 10
+        name: { fr: Orateur de la nature, en: Nature Speaker }
+        text: >
+          Communion avec la nature, uniquement en rituel ; la Sagesse est la caractéristique
+          d'incantation.
+        effects:
+          kind: ritual_spells
+          spells: [commune_with_nature]
+          ability: wis
+
+      - id: power_of_the_wilds
+        level: 14
+        name: { fr: Puissance de la faune, en: Power of the Wilds }
+        text: Non détaillée sur la source consultée (renvoi au Manuel des Joueurs).
+        complete: false
+
+  - id: zealot
+    name: { fr: Voie du Zélateur, en: Path of the Zealot }
+    summary: >
+      Non détaillée sur la source consultée (renvoi au Manuel des Joueurs) : capacités à
+      compléter.
+    source: https://www.aidedd.org/regles-24/classes/barbare/#zelateur
+    complete: false
+    features: []
