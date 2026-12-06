@@ -21,6 +21,11 @@
 <header class="class-head">
 	<h1>{data.characterClass.name}</h1>
 	<span class="badge">{data.strings.hitDie} d{data.characterClass.hitDie}</span>
+	{#if data.characterClass.incomplete}
+		<span class="badge warn" title={data.strings.incompleteHint}>
+			{data.strings.incomplete}
+		</span>
+	{/if}
 	{#if data.characterClass.source}
 		<a class="source" href={data.characterClass.source} target="_blank" rel="noreferrer">
 			{data.strings.source} ↗
@@ -169,6 +174,11 @@
 		color: var(--accent);
 		font-size: 12px;
 		font-weight: 600;
+	}
+
+	.badge.warn {
+		background: #fdf0d5;
+		color: #9a6700;
 	}
 
 	.source {

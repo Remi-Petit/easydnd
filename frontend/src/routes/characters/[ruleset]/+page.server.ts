@@ -5,7 +5,7 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	const { locale, strings } = await parent();
-	const { rulesets, classes, defaultLocale, errors, warnings } = loadRules();
+	const { rulesets, classes, defaultLocale, errors } = loadRules();
 
 	const ruleset = rulesets.find((item) => item.id === params.ruleset);
 	if (!ruleset) {
@@ -23,7 +23,6 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 		locale,
 		strings,
 		errors: errors.filter(belongsToRuleset),
-		warnings: warnings.filter(belongsToRuleset),
 		ruleset: {
 			id: ruleset.id,
 			year: ruleset.year,

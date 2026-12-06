@@ -20,6 +20,7 @@ export type UiStrings = {
 	column: string;
 	source: string;
 	incomplete: string;
+	incompleteHint: string;
 	noClasses: string;
 	hitDie: string;
 	startingEquipment: string;
@@ -53,6 +54,8 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
 		column: 'Colonne',
 		source: 'Source',
 		incomplete: 'incomplet',
+		incompleteHint:
+			'Certaines capacités ne sont pas détaillées dans la source consultée (renvoi au Manuel des Joueurs).',
 		noClasses: 'Aucune classe pour cette version.',
 		hitDie: 'Dé de vie',
 		startingEquipment: 'Équipement de départ',
@@ -84,6 +87,8 @@ export const uiStrings: Record<UiLocale, UiStrings> = {
 		column: 'Column',
 		source: 'Source',
 		incomplete: 'incomplete',
+		incompleteHint:
+			'Some features are not detailed in the consulted source (see the Player\'s Handbook).',
 		noClasses: 'No class for this ruleset yet.',
 		hitDie: 'Hit die',
 		startingEquipment: 'Starting equipment',

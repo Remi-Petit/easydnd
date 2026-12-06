@@ -22,17 +22,6 @@
 	</div>
 {/if}
 
-{#if data.warnings.length > 0}
-	<div class="panel warning">
-		<h2>{data.strings.warnings}</h2>
-		<ul>
-			{#each data.warnings as warning (warning)}
-				<li>{warning}</li>
-			{/each}
-		</ul>
-	</div>
-{/if}
-
 <h2 class="section-title">
 	{data.strings.classes}
 	<span class="version">{data.ruleset.label} · v{data.ruleset.id}</span>
@@ -46,7 +35,14 @@
 			<a class="card" href={`/characters/${data.ruleset.id}/classes/${characterClass.id}`}>
 				<div class="card-head">
 					<h3>{characterClass.name}</h3>
-					<span class="badge">d{characterClass.hitDie}</span>
+					<div class="badges">
+						{#if characterClass.incomplete}
+							<span class="badge warn" title={data.strings.incompleteHint}>
+								{data.strings.incomplete}
+							</span>
+						{/if}
+						<span class="badge">d{characterClass.hitDie}</span>
+					</div>
 				</div>
 				<p class="subclasses">
 					{characterClass.subclasses.join(' · ') || data.strings.empty}
@@ -88,9 +84,11 @@
 		background: #fdf3f2;
 	}
 
-	.panel.warning {
-		border-color: #ead7a6;
-		background: #fdf9ee;
+	.badges {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 6px;
 	}
 
 	.section-title {
@@ -154,6 +152,11 @@
 		color: var(--accent);
 		font-size: 12px;
 		font-weight: 600;
+	}
+
+	.badge.warn {
+		background: #fdf0d5;
+		color: #9a6700;
 	}
 
 	.subclasses {
