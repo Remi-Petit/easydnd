@@ -1,9 +1,9 @@
-# Barbare — règles 2024
+# Barbare — règles 5.5 (2024)
 # Source : https://www.aidedd.org/regles-24/classes/barbare/
 # Les descriptions sont des résumés ; les valeurs chiffrées viennent du tableau de progression.
 
 id: barbarian
-ruleset: "2024"
+ruleset: "5.5"
 name: { fr: Barbare, en: Barbarian }
 hit_die: 12
 primary_abilities: [str]

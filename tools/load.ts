@@ -1,7 +1,7 @@
-// Charge et valide data/classes/*.yml.
+// Charge et valide data/rulesets.yml puis data/<ruleset>/classes/*.yml.
 // Usage : bun tools/load.ts   (ou `bun run rules:check` depuis la racine)
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
@@ -46,13 +46,26 @@ export type CharacterClass = {
 	subclasses: Subclass[];
 };
 
+/** Version de règles : 5.0 (2014), 5.5 (2024)… */
+export type Ruleset = {
+	id: string;
+	year: number;
+	label: Localized;
+	supersedes?: string;
+};
+
 export type LoadResult = {
 	classes: CharacterClass[];
+	rulesets: Ruleset[];
 	errors: string[];
 	warnings: string[];
 };
 
-const DEFAULT_DIR = join(import.meta.dir, '..', 'data', 'classes');
+const DATA_DIR = join(import.meta.dir, '..', 'data');
+
+/** Identité qualifiée d'une classe, unique entre versions : "5.5/barbarian". */
+export const classKey = (characterClass: CharacterClass): string =>
+	`${characterClass.ruleset}/${characterClass.id}`;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -161,61 +174,69 @@ function validateFeatures(
 	return result;
 }
 
-function validateClass(raw: unknown, file: string, issues: string[], warnings: string[]): CharacterClass | null {
+function validateClass(
+	raw: unknown,
+	fileName: string,
+	rulesetId: string,
+	issues: string[],
+	warnings: string[]
+): CharacterClass | null {
+	const where = `${rulesetId}/classes/${fileName}`;
+	const fileId = fileName.replace(/\.ya?ml$/i, '');
+
 	if (!isObject(raw)) {
-		issues.push(`${file} : le document doit être un objet`);
+		issues.push(`${where} : le document doit être un objet`);
 		return null;
 	}
 
-	const fileId = file.replace(/\.ya?ml$/i, '');
 	const id = raw.id;
 	if (typeof id !== 'string' || id.length === 0) {
-		issues.push(`${file} : "id" manquant`);
+		issues.push(`${where} : "id" manquant`);
 	} else if (id !== fileId) {
-		warnings.push(`${file} : l'id "${id}" ne correspond pas au nom du fichier`);
+		warnings.push(`${where} : l'id "${id}" ne correspond pas au nom du fichier`);
 	}
 
-	if (raw.ruleset !== '2014' && raw.ruleset !== '2024') {
-		issues.push(`${file} : "ruleset" doit valoir "2014" ou "2024"`);
+	if (raw.ruleset !== rulesetId) {
+		issues.push(`${where} : "ruleset" doit valoir "${rulesetId}" (dossier de version)`);
 	}
 
 	const name = raw.name;
 	if (!isObject(name) || typeof name.fr !== 'string' || name.fr.length === 0) {
-		issues.push(`${file} : "name.fr" manquant`);
+		issues.push(`${where} : "name.fr" manquant`);
 	}
 
 	const hitDie = raw.hit_die;
 	if (typeof hitDie !== 'number' || ![6, 8, 10, 12].includes(hitDie)) {
-		issues.push(`${file} : "hit_die" doit valoir 6, 8, 10 ou 12`);
+		issues.push(`${where} : "hit_die" doit valoir 6, 8, 10 ou 12`);
 	}
 
 	for (const key of ['primary_abilities', 'saving_throws'] as const) {
 		if (!Array.isArray(raw[key]) || raw[key].length === 0) {
-			issues.push(`${file} : "${key}" doit être une liste non vide`);
+			issues.push(`${where} : "${key}" doit être une liste non vide`);
 		}
 	}
 
 	// Tableau de progression
 	const levels = raw.levels;
 	if (!Array.isArray(levels) || levels.length !== 20) {
-		issues.push(`${file} : "levels" doit contenir exactement 20 lignes`);
+		issues.push(`${where} : "levels" doit contenir exactement 20 lignes`);
 		return null;
 	}
 
 	const trackNames = new Set<string>();
 	for (const [index, row] of levels.entries()) {
-		const where = `${file} : niveau ${index + 1}`;
+		const rowWhere = `${where} : niveau ${index + 1}`;
 
 		if (!isObject(row)) {
-			issues.push(`${where} : la ligne doit être un objet`);
+			issues.push(`${rowWhere} : la ligne doit être un objet`);
 			continue;
 		}
 		if (row.level !== index + 1) {
-			issues.push(`${where} : "level" attendu ${index + 1}, trouvé ${String(row.level)}`);
+			issues.push(`${rowWhere} : "level" attendu ${index + 1}, trouvé ${String(row.level)}`);
 		}
 		if (row.proficiency_bonus !== expectedProficiencyBonus(index + 1)) {
 			issues.push(
-				`${where} : "proficiency_bonus" attendu ${expectedProficiencyBonus(index + 1)}, trouvé ${String(row.proficiency_bonus)}`
+				`${rowWhere} : "proficiency_bonus" attendu ${expectedProficiencyBonus(index + 1)}, trouvé ${String(row.proficiency_bonus)}`
 			);
 		}
 
@@ -223,56 +244,56 @@ function validateClass(raw: unknown, file: string, issues: string[], warnings: s
 			if (key === 'level' || key === 'proficiency_bonus') continue;
 			if (index === 0) trackNames.add(key);
 			if (typeof value !== 'number') {
-				issues.push(`${where} : la colonne "${key}" doit être numérique`);
+				issues.push(`${rowWhere} : la colonne "${key}" doit être numérique`);
 			}
 		}
 
 		if (index > 0) {
 			for (const key of trackNames) {
-				if (!(key in row)) issues.push(`${where} : colonne "${key}" manquante`);
+				if (!(key in row)) issues.push(`${rowWhere} : colonne "${key}" manquante`);
 			}
 		}
 	}
 
-	const features = validateFeatures(raw.features, file, trackNames, issues, warnings);
+	const features = validateFeatures(raw.features, where, trackNames, issues, warnings);
 
 	const subclasses = raw.subclasses === undefined ? [] : raw.subclasses;
 	if (!Array.isArray(subclasses)) {
-		issues.push(`${file} : "subclasses" doit être une liste`);
+		issues.push(`${where} : "subclasses" doit être une liste`);
 	}
 
 	const validatedSubclasses: Subclass[] = [];
 	const seenSubclasses = new Set<string>();
 	for (const [index, rawSubclass] of (Array.isArray(subclasses) ? subclasses : []).entries()) {
-		const where = `${file} › sous-classe #${index + 1}`;
+		const subclassWhere = `${where} › sous-classe #${index + 1}`;
 		if (!isObject(rawSubclass)) {
-			issues.push(`${where} : doit être un objet`);
+			issues.push(`${subclassWhere} : doit être un objet`);
 			continue;
 		}
 		const subclassId = rawSubclass.id;
 		if (typeof subclassId !== 'string' || subclassId.length === 0) {
-			issues.push(`${where} : "id" manquant`);
+			issues.push(`${subclassWhere} : "id" manquant`);
 			continue;
 		}
 		if (seenSubclasses.has(subclassId)) {
-			issues.push(`${file} › "${subclassId}" : id de sous-classe en double`);
+			issues.push(`${where} › "${subclassId}" : id de sous-classe en double`);
 			continue;
 		}
 		seenSubclasses.add(subclassId);
 
 		const subclassName = rawSubclass.name;
 		if (!isObject(subclassName) || typeof subclassName.fr !== 'string') {
-			issues.push(`${file} › "${subclassId}" : "name.fr" manquant`);
+			issues.push(`${where} › "${subclassId}" : "name.fr" manquant`);
 		}
 		if (rawSubclass.complete === false) {
-			warnings.push(`${file} › "${subclassId}" : sous-classe marquée incomplète`);
+			warnings.push(`${where} › "${subclassId}" : sous-classe marquée incomplète`);
 		}
 
 		validatedSubclasses.push({
 			...(rawSubclass as Subclass),
 			features: validateFeatures(
 				rawSubclass.features,
-				`${file} › ${subclassId}`,
+				`${where} › ${subclassId}`,
 				trackNames,
 				issues,
 				warnings
@@ -283,44 +304,140 @@ function validateClass(raw: unknown, file: string, issues: string[], warnings: s
 	return { ...(raw as CharacterClass), features, subclasses: validatedSubclasses };
 }
 
-export function loadClasses(dir: string = DEFAULT_DIR): LoadResult {
+/** Lit le registre des versions (data/rulesets.yml). */
+export function loadRulesets(dataDir: string = DATA_DIR): {
+	rulesets: Ruleset[];
+	errors: string[];
+} {
 	const errors: string[] = [];
-	const warnings: string[] = [];
-	const classes: CharacterClass[] = [];
+	const file = join(dataDir, 'rulesets.yml');
 
-	const files = readdirSync(dir)
-		.filter((file) => /\.ya?ml$/i.test(file))
-		.sort();
-
-	for (const file of files) {
-		let raw: unknown;
-		try {
-			raw = parse(readFileSync(join(dir, file), 'utf8'));
-		} catch (error) {
-			errors.push(`${file} : YAML invalide (${(error as Error).message})`);
-			continue;
-		}
-
-		const parsed = validateClass(raw, file, errors, warnings);
-		if (parsed) classes.push(parsed);
+	if (!existsSync(file)) {
+		return { rulesets: [], errors: [`rulesets.yml introuvable dans ${dataDir}`] };
 	}
 
-	return { classes, errors, warnings };
+	let raw: unknown;
+	try {
+		raw = parse(readFileSync(file, 'utf8'));
+	} catch (error) {
+		return { rulesets: [], errors: [`rulesets.yml : YAML invalide (${(error as Error).message})`] };
+	}
+
+	if (!isObject(raw) || !Array.isArray(raw.rulesets)) {
+		return { rulesets: [], errors: ['rulesets.yml : "rulesets" doit être une liste'] };
+	}
+
+	const seen = new Set<string>();
+	const rulesets: Ruleset[] = [];
+
+	for (const [index, entry] of raw.rulesets.entries()) {
+		const where = `rulesets.yml › entrée #${index + 1}`;
+
+		if (!isObject(entry)) {
+			errors.push(`${where} : doit être un objet`);
+			continue;
+		}
+		if (typeof entry.id !== 'string' || !/^\d+(\.\d+)?$/.test(entry.id)) {
+			errors.push(`${where} : "id" doit être une version, ex. "5.5"`);
+			continue;
+		}
+		if (seen.has(entry.id)) {
+			errors.push(`rulesets.yml › "${entry.id}" : version en double`);
+			continue;
+		}
+		seen.add(entry.id);
+
+		if (typeof entry.year !== 'number') {
+			errors.push(`${where} : "year" doit être une année (ex. 2024)`);
+		}
+		if (!isObject(entry.label) || typeof entry.label.fr !== 'string') {
+			errors.push(`${where} : "label.fr" manquant`);
+		}
+
+		rulesets.push(entry as Ruleset);
+	}
+
+	for (const ruleset of rulesets) {
+		if (ruleset.supersedes === undefined) continue;
+		if (ruleset.supersedes === ruleset.id) {
+			errors.push(`rulesets.yml › "${ruleset.id}" : une version ne peut pas se remplacer elle-même`);
+		} else if (!seen.has(ruleset.supersedes)) {
+			errors.push(`rulesets.yml › "${ruleset.id}" : "supersedes" référence "${ruleset.supersedes}", inconnue`);
+		}
+	}
+
+	return { rulesets, errors };
+}
+
+/**
+ * Charge toutes les classes de toutes les versions déclarées.
+ * Une classe vit dans data/<ruleset>/classes/<class>.yml.
+ */
+export function loadClasses(dataDir: string = DATA_DIR): LoadResult {
+	const { rulesets, errors: rulesetErrors } = loadRulesets(dataDir);
+	const errors = [...rulesetErrors];
+	const warnings: string[] = [];
+	const classes: CharacterClass[] = [];
+	const seen = new Set<string>();
+
+	for (const ruleset of rulesets) {
+		const classesDir = join(dataDir, ruleset.id, 'classes');
+		if (!existsSync(classesDir)) continue;
+
+		const files = readdirSync(classesDir)
+			.filter((file) => /\.ya?ml$/i.test(file))
+			.sort();
+
+		for (const file of files) {
+			const where = `${ruleset.id}/classes/${file}`;
+
+			let raw: unknown;
+			try {
+				raw = parse(readFileSync(join(classesDir, file), 'utf8'));
+			} catch (error) {
+				errors.push(`${where} : YAML invalide (${(error as Error).message})`);
+				continue;
+			}
+
+			const parsed = validateClass(raw, file, ruleset.id, errors, warnings);
+			if (!parsed) continue;
+
+			const key = classKey(parsed);
+			if (seen.has(key)) {
+				errors.push(`${where} : classe "${key}" en double`);
+				continue;
+			}
+			seen.add(key);
+			classes.push(parsed);
+		}
+	}
+
+	return { classes, rulesets, errors, warnings };
 }
 
 if (import.meta.main) {
-	const { classes, errors, warnings } = loadClasses();
+	const { classes, rulesets, errors, warnings } = loadClasses();
 
-	for (const characterClass of classes) {
-		const tracks = Object.keys(characterClass.levels[0]).filter(
-			(key) => key !== 'level' && key !== 'proficiency_bonus'
-		);
-		console.log(`${characterClass.name.fr} (${characterClass.id}) — règles ${characterClass.ruleset}`);
-		console.log(`  niveaux   : 1–${characterClass.levels.length}, colonnes : ${tracks.join(', ')}`);
-		console.log(`  classe    : ${characterClass.features.length} capacités`);
-		for (const subclass of characterClass.subclasses) {
-			const flag = subclass.complete === false ? ' (incomplète)' : '';
-			console.log(`  ${subclass.id} : ${subclass.features.length} capacités${flag}`);
+	console.log(
+		`Versions : ${rulesets.map((ruleset) => `${ruleset.id} (${ruleset.year})`).join(', ') || 'aucune'}`
+	);
+	console.log('');
+
+	for (const ruleset of rulesets) {
+		const own = classes.filter((characterClass) => characterClass.ruleset === ruleset.id);
+		console.log(`${ruleset.label.fr} — v${ruleset.id}${own.length === 0 ? ' (aucune classe)' : ''}`);
+
+		for (const characterClass of own) {
+			const tracks = Object.keys(characterClass.levels[0]).filter(
+				(key) => key !== 'level' && key !== 'proficiency_bonus'
+			);
+			console.log(`  ${characterClass.name.fr} (${classKey(characterClass)})`);
+			console.log(`    niveaux : 1–${characterClass.levels.length}, colonnes : ${tracks.join(', ')}`);
+			console.log(`    classe  : ${characterClass.features.length} capacités`);
+			for (const subclass of characterClass.subclasses) {
+				const flag = subclass.complete === false ? ' (incomplète)' : '';
+				console.log(`    ${subclass.id} : ${subclass.features.length} capacités${flag}`);
+			}
 		}
 		console.log('');
 	}

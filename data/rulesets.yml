@@ -1,0 +1,12 @@
+# Registre des versions de règles.
+# L'`id` est utilisé partout : dossier data/<id>/, champ `ruleset` des classes,
+# et identité qualifiée des classes (`<ruleset>/<class-id>`).
+rulesets:
+  - id: "5.0"
+    year: 2014
+    label: { fr: Règles 2014, en: 2014 Rules }
+
+  - id: "5.5"
+    year: 2024
+    label: { fr: Règles 2024, en: 2024 Rules }
+    supersedes: "5.0"

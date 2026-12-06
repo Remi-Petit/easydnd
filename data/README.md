@@ -1,28 +1,57 @@
 # Données de règles
 
-Référentiel de D&D (2024 pour l'instant), en **YAML**, un fichier par classe :
+Référentiel de D&D en **YAML**, une classe par fichier, rangé **par version de règles** :
 
 ```
 data/
-└── classes/
-    └── barbarian.yml
+├── rulesets.yml               # registre des versions (5.0 = 2014, 5.5 = 2024)
+└── 5.5/
+    └── classes/
+        └── barbarian.yml
 ```
 
-Vérifier la cohérence des fichiers (depuis la racine) :
+Vérifier la cohérence (depuis la racine) :
 
 ```sh
 bun run rules:check
 ```
 
-Le loader est `tools/load.ts` : il parse, valide, et affiche un résumé. Il exporte aussi les
-types TypeScript (`CharacterClass`, `Feature`, …) pour le futur moteur de calcul — le YAML est
-donc la seule source de vérité, lisible en diff et éditable sans client de base.
+`tools/load.ts` parse, valide et exporte les types TypeScript (`Ruleset`, `CharacterClass`,
+`Feature`…) pour le futur moteur de calcul. Le YAML est la seule source de vérité.
+
+## Versions de règles
+
+`rulesets.yml` déclare chaque version :
+
+```yaml
+rulesets:
+  - id: "5.0"
+    year: 2014
+    label: { fr: Règles 2014, en: 2014 Rules }
+  - id: "5.5"
+    year: 2024
+    label: { fr: Règles 2024, en: 2024 Rules }
+    supersedes: "5.0"
+```
+
+Règles :
+
+- L'`id` (5.0, 5.5…) est utilisé **partout** : `data/<id>/classes/<classe>.yml`, champ
+  `ruleset` du fichier (qui doit correspondre au dossier) et identité qualifiée
+  `5.5/barbarian` (helper `classKey()`).
+- Une classe garde un id **local** (`barbarian`) : la même classe peut donc coexister en 5.0 et
+  en 5.5 sans collision, et les références internes (`{ track: rage_damage }`) restent locales.
+- Ajouter une version = une entrée dans `rulesets.yml` + le dossier correspondant. Aucun code à
+  toucher ; une version sans classes est valide (simple mention « aucune classe »).
+- `supersedes` est **informatif** pour l'instant : pas d'héritage automatique entre versions. Une
+  classe 5.5 est décrite telle quelle, pas comme un diff de la 5.0 — si le besoin d'overrides
+  apparaît, on l'ajoutera explicitement.
 
 ## Structure d'un fichier de classe
 
 ```yaml
 id: barbarian
-ruleset: "2024"
+ruleset: "5.5"                 # doit correspondre au dossier data/5.5/
 name: { fr: Barbare, en: Barbarian }
 hit_die: 12
 primary_abilities: [str]
@@ -49,7 +78,7 @@ subclasses:                    # voies, domaines, collèges…
   - id: berserker
     name: { fr: Voie du Berserker, en: Path of the Berserker }
     summary: "…"
-    features: [ … ]            # mêmes champs que les capacités de classe
+    features: [ … ]
 ```
 
 **Pistes** : toute colonne de `levels` autre que `level` et `proficiency_bonus` est une piste
@@ -58,7 +87,7 @@ loader vérifie que chaque référence existe.
 
 ## Effets
 
-`effects.kind` est obligatoire, le reste dépend du type. Vocabulaire actuel :
+`effects.kind` est obligatoire, le reste dépend du type :
 
 | `kind` | Champs usuels |
 |---|---|
@@ -77,15 +106,14 @@ loader vérifie que chaque référence existe.
 ## Incomplétude
 
 `complete: false` sur une capacité ou une sous-classe signale une donnée absente de la source
-consultée (renvoi au Manuel des Joueurs). Le loader les liste en avertissement plutôt que de
-laisser croire que la donnée existe.
+consultée (renvoi au Manuel des Joueurs). Le loader les liste en avertissement.
 
 ## Sources
 
-`aidedd.org/regles-24/…`. Les `text` sont des résumés originaux (pas de copie du texte source) ;
-les valeurs chiffrées proviennent du tableau de progression officiel.
+`aidedd.org/regles-24/…` pour la 5.5. Les `text` sont des résumés originaux ; les valeurs
+chiffrées proviennent du tableau de progression officiel.
 
 ## SQLite (plus tard)
 
-La base reviendra avec le backend Rust : il importera ces mêmes fichiers YAML (pas de seeds SQL
-à maintenir en double).
+La base reviendra avec le backend Rust, qui importera ces fichiers YAML (pas de seeds SQL à
+maintenir en double).
