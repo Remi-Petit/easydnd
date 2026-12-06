@@ -4,6 +4,7 @@ Référentiel de D&D en **YAML**, une classe par fichier, rangé **par version d
 
 ```
 data/
+├── locales.yml                # langues disponibles (fr par défaut, en)
 ├── rulesets.yml               # registre des versions (5.0 = 2014, 5.5 = 2024)
 └── 5.5/
     └── classes/
@@ -18,6 +19,34 @@ bun run rules:check
 
 `tools/load.ts` parse, valide et exporte les types TypeScript (`Ruleset`, `CharacterClass`,
 `Feature`…) pour le futur moteur de calcul. Le YAML est la seule source de vérité.
+
+## Langues (i18n)
+
+`locales.yml` déclare les langues disponibles :
+
+```yaml
+locales:
+  - code: fr
+    label: Français
+    default: true   # langue de rédaction, obligatoire dans chaque texte
+  - code: en
+    label: English
+```
+
+- **Tous** les textes destinés à l'affichage sont des cartes de langues : `name`, `text`,
+  `summary`, `starting_equipment`, `label`. La langue par défaut est obligatoire ; les autres
+  sont optionnelles et peuvent être ajoutées au fil de l'eau.
+- Une clé de langue non déclarée dans `locales.yml` est une **erreur** (faute de frappe
+  `fn:` détectée), pas un silence.
+- `bun run rules:check` affiche la couverture, par exemple
+  `Traductions : fr 84/84 (100 %) · en 43/84 (51 %)`.
+- `translate(value, locale, defaultLocale)` (exporté par le loader) fait le repli : locale
+  demandée → langue par défaut → première disponible.
+- Ajouter une langue = une entrée dans `locales.yml`. Aucun autre fichier à modifier ; les
+  textes manquants retombent sur le français.
+
+L'i18n de l'interface (libellés du frontend) est un sujet séparé : il ne dépend pas de ces
+fichiers et n'est pas traité ici.
 
 ## Versions de règles
 
@@ -59,7 +88,7 @@ saving_throws: [str, con]
 skills: { choose: 2, from: [...] }
 weapons: [simple, martial]
 armor: [light, medium, shield]
-starting_equipment: "…"
+starting_equipment: { fr: "…" }
 source: https://…
 
 levels:                        # exactement 20 lignes, une par niveau
@@ -69,7 +98,7 @@ features:                      # capacités de classe
   - id: rage
     level: 1
     name: { fr: Rage, en: Rage }
-    text: "…"                  # affichage uniquement
+    text: { fr: "…" }          # affichage uniquement
     effects:                   # lu par le moteur de calcul
       kind: stance
       damage_bonus: { track: rage_damage }
@@ -77,7 +106,7 @@ features:                      # capacités de classe
 subclasses:                    # voies, domaines, collèges…
   - id: berserker
     name: { fr: Voie du Berserker, en: Path of the Berserker }
-    summary: "…"
+    summary: { fr: "…" }
     features: [ … ]
 ```
 

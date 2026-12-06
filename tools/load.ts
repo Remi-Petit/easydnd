@@ -1,27 +1,32 @@
-// Charge et valide data/rulesets.yml puis data/<ruleset>/classes/*.yml.
+// Charge et valide data/locales.yml, data/rulesets.yml et data/<ruleset>/classes/*.yml.
 // Usage : bun tools/load.ts   (ou `bun run rules:check` depuis la racine)
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
-export type Localized = { fr: string; en?: string };
+export type LocaleCode = string;
+
+/** Texte traduit : { fr: "…", en: "…" }. La langue par défaut est obligatoire. */
+export type LocalizedText = Record<LocaleCode, string>;
+
+export type Locale = { code: LocaleCode; label: string; default?: boolean };
 export type TrackRef = { track: string };
 export type Effects = { kind: string } & Record<string, unknown>;
 
 export type Feature = {
 	id: string;
 	level: number;
-	name: Localized;
-	text?: string;
+	name: LocalizedText;
+	text?: LocalizedText;
 	complete?: boolean;
 	effects?: Effects;
 };
 
 export type Subclass = {
 	id: string;
-	name: Localized;
-	summary?: string;
+	name: LocalizedText;
+	summary?: LocalizedText;
 	source?: string;
 	complete?: boolean;
 	features: Feature[];
@@ -32,14 +37,14 @@ export type LevelRow = { level: number; proficiency_bonus: number } & Record<str
 export type CharacterClass = {
 	id: string;
 	ruleset: string;
-	name: Localized;
+	name: LocalizedText;
 	hit_die: number;
 	primary_abilities: string[];
 	saving_throws: string[];
 	skills?: { choose: number; from: string[] };
 	weapons?: string[];
 	armor?: string[];
-	starting_equipment?: string;
+	starting_equipment?: LocalizedText;
 	source?: string;
 	levels: LevelRow[];
 	features: Feature[];
@@ -50,15 +55,26 @@ export type CharacterClass = {
 export type Ruleset = {
 	id: string;
 	year: number;
-	label: Localized;
+	label: LocalizedText;
 	supersedes?: string;
 };
 
-export type LoadResult = {
-	classes: CharacterClass[];
+export type Coverage = Record<LocaleCode, { translated: number; total: number }>;
+
+export type RulesData = {
+	locales: Locale[];
+	defaultLocale: LocaleCode;
 	rulesets: Ruleset[];
+	classes: CharacterClass[];
+	coverage: Coverage;
 	errors: string[];
 	warnings: string[];
+};
+
+type I18n = {
+	defaultLocale: LocaleCode;
+	codes: LocaleCode[];
+	coverage: Map<LocaleCode, { translated: number; total: number }>;
 };
 
 const DATA_DIR = join(import.meta.dir, '..', 'data');
@@ -67,10 +83,134 @@ const DATA_DIR = join(import.meta.dir, '..', 'data');
 export const classKey = (characterClass: CharacterClass): string =>
 	`${characterClass.ruleset}/${characterClass.id}`;
 
+/** Texte dans la langue demandée, repli sur la langue par défaut puis la première disponible. */
+export function translate(
+	value: LocalizedText,
+	locale: LocaleCode,
+	defaultLocale: LocaleCode = 'fr'
+): string {
+	return value[locale] ?? value[defaultLocale] ?? Object.values(value)[0] ?? '';
+}
+
 const isObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const expectedProficiencyBonus = (level: number) => 2 + Math.floor((level - 1) / 4);
+
+/** Lit le registre des langues (data/locales.yml). */
+export function loadLocales(dataDir: string = DATA_DIR): {
+	locales: Locale[];
+	defaultLocale: LocaleCode;
+	errors: string[];
+} {
+	const errors: string[] = [];
+	const file = join(dataDir, 'locales.yml');
+
+	if (!existsSync(file)) {
+		return { locales: [], defaultLocale: 'fr', errors: [`locales.yml introuvable dans ${dataDir}`] };
+	}
+
+	let raw: unknown;
+	try {
+		raw = parse(readFileSync(file, 'utf8'));
+	} catch (error) {
+		return {
+			locales: [],
+			defaultLocale: 'fr',
+			errors: [`locales.yml : YAML invalide (${(error as Error).message})`]
+		};
+	}
+
+	if (!isObject(raw) || !Array.isArray(raw.locales) || raw.locales.length === 0) {
+		return { locales: [], defaultLocale: 'fr', errors: ['locales.yml : "locales" doit être une liste non vide'] };
+	}
+
+	const seen = new Set<string>();
+	const locales: Locale[] = [];
+
+	for (const [index, entry] of raw.locales.entries()) {
+		const where = `locales.yml › entrée #${index + 1}`;
+
+		if (!isObject(entry)) {
+			errors.push(`${where} : doit être un objet`);
+			continue;
+		}
+		if (typeof entry.code !== 'string' || !/^[a-z]{2}(-[A-Za-z]+)?$/.test(entry.code)) {
+			errors.push(`${where} : "code" doit être une langue, ex. "fr" ou "pt-BR"`);
+			continue;
+		}
+		if (seen.has(entry.code)) {
+			errors.push(`locales.yml › "${entry.code}" : langue en double`);
+			continue;
+		}
+		seen.add(entry.code);
+
+		if (typeof entry.label !== 'string' || entry.label.length === 0) {
+			errors.push(`${where} : "label" manquant`);
+		}
+		if (entry.default !== undefined && typeof entry.default !== 'boolean') {
+			errors.push(`${where} : "default" doit être un booléen`);
+		}
+
+		locales.push(entry as Locale);
+	}
+
+	const flagged = locales.filter((locale) => locale.default === true);
+	if (flagged.length > 1) {
+		errors.push(`locales.yml : une seule langue peut être "default" (trouvé : ${flagged.map((l) => l.code).join(', ')})`);
+	}
+
+	const defaultLocale = flagged[0]?.code ?? locales[0]?.code ?? 'fr';
+
+	return { locales, defaultLocale, errors };
+}
+
+function coverageEntry(i18n: I18n, code: LocaleCode) {
+	const entry = i18n.coverage.get(code) ?? { translated: 0, total: 0 };
+	i18n.coverage.set(code, entry);
+	return entry;
+}
+
+/**
+ * Valide un texte localisé et met à jour la couverture des traductions.
+ * Retourne l'objet tel quel (validé) ou null.
+ */
+function checkLocalized(
+	value: unknown,
+	where: string,
+	i18n: I18n,
+	issues: string[]
+): LocalizedText | null {
+	if (!isObject(value)) {
+		issues.push(`${where} : texte localisé attendu ({ ${i18n.defaultLocale}: "…" })`);
+		return null;
+	}
+
+	const localized = value as LocalizedText;
+
+	for (const [code, text] of Object.entries(localized)) {
+		if (!i18n.codes.includes(code)) {
+			issues.push(`${where} : langue "${code}" non déclarée dans locales.yml`);
+		}
+		if (typeof text !== 'string') {
+			issues.push(`${where} : le texte "${code}" doit être une chaîne`);
+		}
+	}
+
+	const defaultText = localized[i18n.defaultLocale];
+	if (typeof defaultText !== 'string' || defaultText.trim().length === 0) {
+		issues.push(`${where} : traduction "${i18n.defaultLocale}" manquante (langue par défaut)`);
+	}
+
+	for (const code of i18n.codes) {
+		const entry = coverageEntry(i18n, code);
+		entry.total++;
+		const text = localized[code];
+		if (typeof text === 'string' && text.trim().length > 0) entry.translated++;
+	}
+
+	return localized;
+}
 
 /** Tous les `{ track: "<colonne>" }` présents dans une valeur, avec leur chemin. */
 function collectTrackRefs(
@@ -98,6 +238,7 @@ function validateFeatures(
 	features: unknown,
 	context: string,
 	trackNames: Set<string>,
+	i18n: I18n,
 	issues: string[],
 	warnings: string[]
 ): Feature[] {
@@ -134,25 +275,23 @@ function validateFeatures(
 			issues.push(`${context} › "${id}" : "level" doit être un entier entre 1 et 20`);
 		}
 
-		const name = raw.name;
-		if (!isObject(name) || typeof name.fr !== 'string' || name.fr.length === 0) {
-			issues.push(`${context} › "${id}" : "name.fr" manquant`);
-		}
+		const featureWhere = `${context} › "${id}"`;
+		const name = checkLocalized(raw.name, `${featureWhere} › name`, i18n, issues);
 
-		if (raw.text !== undefined && typeof raw.text !== 'string') {
-			issues.push(`${context} › "${id}" : "text" doit être une chaîne`);
+		if (raw.text !== undefined) {
+			checkLocalized(raw.text, `${featureWhere} › text`, i18n, issues);
 		}
 
 		if (raw.complete === false) {
-			warnings.push(`${context} › "${id}" : capacité marquée incomplète`);
+			warnings.push(`${featureWhere} : capacité marquée incomplète`);
 		}
 
 		if (raw.effects !== undefined) {
 			if (!isObject(raw.effects)) {
-				issues.push(`${context} › "${id}" : "effects" doit être un objet`);
+				issues.push(`${featureWhere} : "effects" doit être un objet`);
 			} else {
 				if (typeof raw.effects.kind !== 'string' || raw.effects.kind.length === 0) {
-					issues.push(`${context} › "${id}" : "effects.kind" manquant`);
+					issues.push(`${featureWhere} : "effects.kind" manquant`);
 				}
 
 				const refs: Array<{ path: string; track: string }> = [];
@@ -160,7 +299,7 @@ function validateFeatures(
 				for (const ref of refs) {
 					if (!trackNames.has(ref.track)) {
 						issues.push(
-							`${context} › "${id}" : ${ref.path} référence la colonne inconnue "${ref.track}"` +
+							`${featureWhere} : ${ref.path} référence la colonne inconnue "${ref.track}"` +
 								` (colonnes : ${[...trackNames].join(', ')})`
 						);
 					}
@@ -168,7 +307,9 @@ function validateFeatures(
 			}
 		}
 
-		result.push(raw as Feature);
+		if (name) {
+			result.push({ ...(raw as Feature), name });
+		}
 	}
 
 	return result;
@@ -178,6 +319,7 @@ function validateClass(
 	raw: unknown,
 	fileName: string,
 	rulesetId: string,
+	i18n: I18n,
 	issues: string[],
 	warnings: string[]
 ): CharacterClass | null {
@@ -200,9 +342,10 @@ function validateClass(
 		issues.push(`${where} : "ruleset" doit valoir "${rulesetId}" (dossier de version)`);
 	}
 
-	const name = raw.name;
-	if (!isObject(name) || typeof name.fr !== 'string' || name.fr.length === 0) {
-		issues.push(`${where} : "name.fr" manquant`);
+	const name = checkLocalized(raw.name, `${where} › name`, i18n, issues);
+
+	if (raw.starting_equipment !== undefined) {
+		checkLocalized(raw.starting_equipment, `${where} › starting_equipment`, i18n, issues);
 	}
 
 	const hitDie = raw.hit_die;
@@ -255,7 +398,7 @@ function validateClass(
 		}
 	}
 
-	const features = validateFeatures(raw.features, where, trackNames, issues, warnings);
+	const features = validateFeatures(raw.features, where, trackNames, i18n, issues, warnings);
 
 	const subclasses = raw.subclasses === undefined ? [] : raw.subclasses;
 	if (!Array.isArray(subclasses)) {
@@ -281,50 +424,62 @@ function validateClass(
 		}
 		seenSubclasses.add(subclassId);
 
-		const subclassName = rawSubclass.name;
-		if (!isObject(subclassName) || typeof subclassName.fr !== 'string') {
-			issues.push(`${where} › "${subclassId}" : "name.fr" manquant`);
+		const subclassName = checkLocalized(
+			rawSubclass.name,
+			`${where} › ${subclassId} › name`,
+			i18n,
+			issues
+		);
+
+		if (rawSubclass.summary !== undefined) {
+			checkLocalized(rawSubclass.summary, `${where} › ${subclassId} › summary`, i18n, issues);
 		}
+
 		if (rawSubclass.complete === false) {
 			warnings.push(`${where} › "${subclassId}" : sous-classe marquée incomplète`);
 		}
 
 		validatedSubclasses.push({
 			...(rawSubclass as Subclass),
+			...(subclassName ? { name: subclassName } : {}),
 			features: validateFeatures(
 				rawSubclass.features,
 				`${where} › ${subclassId}`,
 				trackNames,
+				i18n,
 				issues,
 				warnings
 			)
 		});
 	}
 
-	return { ...(raw as CharacterClass), features, subclasses: validatedSubclasses };
+	return name ? { ...(raw as CharacterClass), name, features, subclasses: validatedSubclasses } : null;
 }
 
-/** Lit le registre des versions (data/rulesets.yml). */
-export function loadRulesets(dataDir: string = DATA_DIR): {
-	rulesets: Ruleset[];
-	errors: string[];
-} {
-	const errors: string[] = [];
+function readRulesets(
+	dataDir: string,
+	i18n: I18n,
+	errors: string[],
+	warnings: string[]
+): Ruleset[] {
 	const file = join(dataDir, 'rulesets.yml');
 
 	if (!existsSync(file)) {
-		return { rulesets: [], errors: [`rulesets.yml introuvable dans ${dataDir}`] };
+		errors.push(`rulesets.yml introuvable dans ${dataDir}`);
+		return [];
 	}
 
 	let raw: unknown;
 	try {
 		raw = parse(readFileSync(file, 'utf8'));
 	} catch (error) {
-		return { rulesets: [], errors: [`rulesets.yml : YAML invalide (${(error as Error).message})`] };
+		errors.push(`rulesets.yml : YAML invalide (${(error as Error).message})`);
+		return [];
 	}
 
 	if (!isObject(raw) || !Array.isArray(raw.rulesets)) {
-		return { rulesets: [], errors: ['rulesets.yml : "rulesets" doit être une liste'] };
+		errors.push('rulesets.yml : "rulesets" doit être une liste');
+		return [];
 	}
 
 	const seen = new Set<string>();
@@ -350,9 +505,7 @@ export function loadRulesets(dataDir: string = DATA_DIR): {
 		if (typeof entry.year !== 'number') {
 			errors.push(`${where} : "year" doit être une année (ex. 2024)`);
 		}
-		if (!isObject(entry.label) || typeof entry.label.fr !== 'string') {
-			errors.push(`${where} : "label.fr" manquant`);
-		}
+		checkLocalized(entry.label, `${where} › label`, i18n, errors);
 
 		rulesets.push(entry as Ruleset);
 	}
@@ -366,19 +519,28 @@ export function loadRulesets(dataDir: string = DATA_DIR): {
 		}
 	}
 
-	return { rulesets, errors };
+	return rulesets;
 }
 
 /**
- * Charge toutes les classes de toutes les versions déclarées.
+ * Charge langues, versions et classes.
  * Une classe vit dans data/<ruleset>/classes/<class>.yml.
  */
-export function loadClasses(dataDir: string = DATA_DIR): LoadResult {
-	const { rulesets, errors: rulesetErrors } = loadRulesets(dataDir);
-	const errors = [...rulesetErrors];
+export function loadRules(dataDir: string = DATA_DIR): RulesData {
+	const { locales, defaultLocale, errors: localeErrors } = loadLocales(dataDir);
+
+	const errors = [...localeErrors];
 	const warnings: string[] = [];
 	const classes: CharacterClass[] = [];
 	const seen = new Set<string>();
+
+	const i18n: I18n = {
+		defaultLocale,
+		codes: locales.map((locale) => locale.code),
+		coverage: new Map()
+	};
+
+	const rulesets = readRulesets(dataDir, i18n, errors, warnings);
 
 	for (const ruleset of rulesets) {
 		const classesDir = join(dataDir, ruleset.id, 'classes');
@@ -399,7 +561,7 @@ export function loadClasses(dataDir: string = DATA_DIR): LoadResult {
 				continue;
 			}
 
-			const parsed = validateClass(raw, file, ruleset.id, errors, warnings);
+			const parsed = validateClass(raw, file, ruleset.id, i18n, errors, warnings);
 			if (!parsed) continue;
 
 			const key = classKey(parsed);
@@ -412,12 +574,20 @@ export function loadClasses(dataDir: string = DATA_DIR): LoadResult {
 		}
 	}
 
-	return { classes, rulesets, errors, warnings };
+	const coverage: Coverage = {};
+	for (const code of i18n.codes) {
+		coverage[code] = i18n.coverage.get(code) ?? { translated: 0, total: 0 };
+	}
+
+	return { locales, defaultLocale, rulesets, classes, coverage, errors, warnings };
 }
 
 if (import.meta.main) {
-	const { classes, rulesets, errors, warnings } = loadClasses();
+	const { locales, defaultLocale, rulesets, classes, coverage, errors, warnings } = loadRules();
 
+	console.log(
+		`Langues : ${locales.map((locale) => `${locale.code}${locale.code === defaultLocale ? ' (défaut)' : ''}`).join(', ') || 'aucune'}`
+	);
 	console.log(
 		`Versions : ${rulesets.map((ruleset) => `${ruleset.id} (${ruleset.year})`).join(', ') || 'aucune'}`
 	);
@@ -425,24 +595,34 @@ if (import.meta.main) {
 
 	for (const ruleset of rulesets) {
 		const own = classes.filter((characterClass) => characterClass.ruleset === ruleset.id);
-		console.log(`${ruleset.label.fr} — v${ruleset.id}${own.length === 0 ? ' (aucune classe)' : ''}`);
+		console.log(`${translate(ruleset.label, defaultLocale)} — v${ruleset.id}${own.length === 0 ? ' (aucune classe)' : ''}`);
 
 		for (const characterClass of own) {
 			const tracks = Object.keys(characterClass.levels[0]).filter(
 				(key) => key !== 'level' && key !== 'proficiency_bonus'
 			);
-			console.log(`  ${characterClass.name.fr} (${classKey(characterClass)})`);
+			console.log(`  ${translate(characterClass.name, defaultLocale)} (${classKey(characterClass)})`);
 			console.log(`    niveaux : 1–${characterClass.levels.length}, colonnes : ${tracks.join(', ')}`);
 			console.log(`    classe  : ${characterClass.features.length} capacités`);
 			for (const subclass of characterClass.subclasses) {
 				const flag = subclass.complete === false ? ' (incomplète)' : '';
-				console.log(`    ${subclass.id} : ${subclass.features.length} capacités${flag}`);
+				console.log(
+					`    ${subclass.id} : ${subclass.features.length} capacités${flag}`
+				);
 			}
 		}
 		console.log('');
 	}
 
 	for (const warning of warnings) console.warn(`WARN ${warning}`);
+
+	const coverageLine = Object.entries(coverage)
+		.map(([code, entry]) => {
+			const percent = entry.total === 0 ? 0 : Math.round((entry.translated / entry.total) * 100);
+			return `${code} ${entry.translated}/${entry.total} (${percent} %)`;
+		})
+		.join(' · ');
+	console.log(`Traductions : ${coverageLine || 'aucun texte'}`);
 
 	if (errors.length > 0) {
 		for (const error of errors) console.error(`ERROR ${error}`);

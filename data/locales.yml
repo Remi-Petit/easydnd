@@ -1,0 +1,9 @@
+# Langues disponibles pour les textes localisés.
+# `default: true` : langue de rédaction, obligatoire dans chaque texte.
+locales:
+  - code: fr
+    label: Français
+    default: true
+
+  - code: en
+    label: English
