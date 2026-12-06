@@ -55,8 +55,8 @@ Bloc généré par `bun run rules:readme` — ne pas éditer les chiffres à la 
 <!-- coverage:start -->
 | Langue | Traduits | Manquants | Total | Couverture |
 |---|---|---|---|---|
-| fr | 84 | 0 | 84 | 100 % |
-| en | 84 | 0 | 84 | 100 % |
+| fr | 87 | 0 | 87 | 100 % |
+| en | 87 | 0 | 87 | 100 % |
 <!-- coverage:end -->
 
 ## Versions de règles
@@ -152,6 +152,22 @@ consultée (renvoi au Manuel des Joueurs). Le loader les liste en avertissement.
 
 `aidedd.org/regles-24/…` pour la 5.5. Les `text` sont des résumés originaux ; les valeurs
 chiffrées proviennent du tableau de progression officiel.
+
+## Vérification contre la source
+
+`bun run rules:verify` télécharge chaque page source (cache dans `data/.cache/sources/`,
+`bun run rules:verify --refresh` pour forcer) et compare le YAML aux titres et au tableau :
+
+- capacités de classe : nom présent dans un titre « Niveau N : … » de la source ;
+- sous-classes : nom présent en titre, capacités trouvées dans la bonne section avec le bon niveau ;
+- tableau de progression : 20 lignes, bonus de maîtrise, colonnes déclarées dans `tracks`,
+  et liste des capacités par niveau ;
+- dé de vie relevé dans la table des traits de base.
+
+Ce qui n'est **pas** vérifié : la prose des `text` (résumés rédigés), seulement les noms,
+niveaux et valeurs chiffrées. Sortie : un rapport par classe, `ERROR` par écart (nom absent,
+mauvais niveau, valeur différente), `WARN` pour une capacité de la source non reprise ; code de
+sortie 1 dès qu'il y a une erreur (utilisable en CI).
 
 ## Consommation par le frontend
 

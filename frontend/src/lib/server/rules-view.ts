@@ -50,7 +50,12 @@ export function viewClass(characterClass: CharacterClass, locale: string, defaul
 			? translate(characterClass.starting_equipment, locale, defaultLocale)
 			: '',
 		source: characterClass.source ?? '',
-		columns: columns.map((column) => ({ key: column, label: prettyColumn(column) })),
+		columns: columns.map((column) => ({
+			key: column,
+			label: characterClass.tracks?.[column]
+				? translate(characterClass.tracks[column], locale, defaultLocale)
+				: prettyColumn(column)
+		})),
 		levels: characterClass.levels.map((row) => ({
 			level: row.level,
 			values: columns.map((column) => row[column])

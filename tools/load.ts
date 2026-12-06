@@ -47,6 +47,7 @@ export type CharacterClass = {
 	armor?: string[];
 	starting_equipment?: LocalizedText;
 	source?: string;
+	tracks?: Record<string, LocalizedText>;
 	levels: LevelRow[];
 	features: Feature[];
 	subclasses: Subclass[];
@@ -435,6 +436,26 @@ function validateClass(
 	}
 
 	const features = validateFeatures(raw.features, where, trackNames, i18n, issues, warnings);
+
+	// Libellés des pistes (utilisés par l'affichage et la vérification de source).
+	if (raw.tracks !== undefined) {
+		if (!isObject(raw.tracks)) {
+			issues.push(`${where} : "tracks" doit être un objet { colonne: { fr, en } }`);
+		} else {
+			for (const key of Object.keys(raw.tracks)) {
+				if (!trackNames.has(key)) {
+					issues.push(`${where} : "tracks" référence la colonne inconnue "${key}"`);
+					continue;
+				}
+				checkLocalized(raw.tracks[key], `${where} › tracks.${key}`, i18n, issues);
+			}
+			for (const key of trackNames) {
+				if (!(key in raw.tracks)) {
+					warnings.push(`${where} : pas de libellé pour la piste "${key}"`);
+				}
+			}
+		}
+	}
 
 	const subclasses = raw.subclasses === undefined ? [] : raw.subclasses;
 	if (!Array.isArray(subclasses)) {

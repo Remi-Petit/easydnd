@@ -20,7 +20,13 @@ source: https://www.aidedd.org/regles-24/classes/barbare/
 
 # Tableau de progression : une ligne par niveau.
 # Toute colonne autre que `level` et `proficiency_bonus` est une piste chiffrée,
-# utilisable dans les effets par `{ track: <colonne> }`.
+# utilisable dans les effets par `{ track: <colonne> }` ; `tracks` donne ses libellés
+# (affichage + vérification automatique du tableau de la source).
+tracks:
+  rage_uses: { fr: Rages, en: Rages }
+  rage_damage: { fr: Dégâts de Rage, en: Rage Damage }
+  weapon_mastery: { fr: Botte d'arme, en: Weapon Mastery }
+
 levels:
   - { level: 1, proficiency_bonus: 2, rage_uses: 2, rage_damage: 2, weapon_mastery: 2 }
   - { level: 2, proficiency_bonus: 2, rage_uses: 2, rage_damage: 2, weapon_mastery: 2 }
@@ -81,7 +87,7 @@ features:
 
   - id: weapon_mastery
     level: 1
-    name: { fr: Botte d'arme, en: Weapon Mastery }
+    name: { fr: Bottes d'arme, en: Weapon Mastery }
     text:
       fr: >
         Botte de deux types d'armes courantes ou de guerre au choix, modifiable à chaque

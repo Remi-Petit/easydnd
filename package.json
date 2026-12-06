@@ -4,7 +4,8 @@
 	"type": "module",
 	"scripts": {
 		"rules:check": "bun tools/load.ts",
-		"rules:readme": "bun tools/load.ts --readme"
+		"rules:readme": "bun tools/load.ts --readme",
+		"rules:verify": "bun tools/verify.ts"
 	},
 	"devDependencies": {
 		"yaml": "^2.9.1"
