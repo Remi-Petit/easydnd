@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      # Le loader (tools/) vit à la racine et lit data/ ; le frontend l'importe aussi.
+      - name: Dépendances
+        run: |
+          bun install --frozen-lockfile
+          bun install --frozen-lockfile --cwd frontend
+
+      - name: Validation des données (schéma, ids, pistes, cohérence)
+        run: |
+          bun tools/load.ts --require=fr:100 > rules.log
+          cat rules.log
+
+      - name: Couverture des traductions
+        if: always()
+        run: |
+          echo "## Couverture des traductions" >> "$GITHUB_STEP_SUMMARY"
+          grep '^Traductions' rules.log >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Table de couverture à jour dans data/README.md
+        run: |
+          bun run rules:readme
+          git diff --exit-code -- data/README.md
+
+      - name: Vérification des données contre la source (aidedd)
+        run: bun run rules:verify
+
+      - name: Type-check du frontend
+        run: bun run check
+        working-directory: frontend
+
+      - name: Build du frontend
+        run: bun run build
+        working-directory: frontend

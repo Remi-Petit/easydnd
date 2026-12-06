@@ -153,6 +153,20 @@ consultée (renvoi au Manuel des Joueurs). Le loader les liste en avertissement.
 `aidedd.org/regles-24/…` pour la 5.5. Les `text` sont des résumés originaux ; les valeurs
 chiffrées proviennent du tableau de progression officiel.
 
+## Intégration continue
+
+`.github/workflows/ci.yml` s'exécute à chaque push (`master`/`main`) et sur les pull requests :
+
+1. `bun tools/load.ts --require=fr:100` — validation du schéma/ids/pistes et couverture de la
+   langue par défaut (la sortie est reprise dans le résumé du job) ;
+2. `bun run rules:readme` puis `git diff --exit-code data/README.md` — la table de couverture
+   doit être commitée à jour ;
+3. `bun run rules:verify` — comparaison avec aidedd (**réseau requis**) ;
+4. `bun run check` et `bun run build` dans `frontend/`.
+
+`--require` accepte `langue:pourcentage`, plusieurs exigences séparées par des virgules
+(`--require=fr:100,en:80`). L'anglais est volontairement incomplet aujourd'hui, donc non exigé.
+
 ## Import mécanique d'une classe
 
 `bun tools/import-class.ts [slug...]` génère `data/5.5/classes/<id>.yml` depuis
